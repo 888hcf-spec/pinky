@@ -1175,3 +1175,62 @@ func TestClearOldKeepsNotes(t *testing.T) {
 		t.Fatalf("result 0: %.20q; notes: %.40q", o.history[2].Content, o.history[3].Content)
 	}
 }
+
+// A request that failed or was stopped stays in the conversation, and the
+// next one adds to it: the guide and notes it had do not go again when the
+// task continues.
+func TestGuideAfterFailedRequest(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		end  End
+	}{{"failed", Error}, {"stopped", Stopped}} {
+		t.Run(tc.name, func(t *testing.T) {
+			h := newHarness(t)
+			mem, _ := OpenMemories("")
+			mem.add(Learned, "Clear with AC before a new sum", screen.App{Name: "Calculator", ID: demo.Calc})
+			h.r.opt.Memories = mem
+			asked := make(chan struct{})
+			h.api.turns = []func(string, *http.Request) any{
+				func(string, *http.Request) any {
+					return message("tool_use", 1000, use("l1", "phone_launch", map[string]any{"app": "Calculator"}))
+				},
+				func(_ string, r *http.Request) any {
+					if tc.end == Error {
+						// post does not try a 400 again.
+						return apiFailure{400, `{"type":"error","error":{"type":"invalid_request_error","message":"Try again later"}}`}
+					}
+					close(asked)
+					<-r.Context().Done()
+					return nil
+				},
+				func(string, *http.Request) any {
+					return message("tool_use", 1000, use("f", finishName, map[string]any{"outcome": "done", "summary": "Done."}))
+				},
+			}
+			if err := h.r.Start(Config{}, "pixel", "Open Calculator"); err != nil {
+				t.Fatal(err)
+			}
+			if tc.end == Stopped {
+				<-asked
+				h.g.Stop("pixel")
+				h.r.Stop("pixel")
+			}
+			if st := h.wait(t); st.End != tc.end || !st.Continuable {
+				t.Fatalf("status: %+v", st)
+			}
+			if err := h.r.Continue("pixel", "Go on"); err != nil {
+				t.Fatal(err)
+			}
+			if st := h.wait(t); st.End != Done {
+				t.Fatalf("status: %+v", st)
+			}
+			reqs := h.api.requests()
+			last := reqs[len(reqs)-1]
+			alternates(t, last)
+			g, _ := guides.For(demo.Calc, "")
+			if n, m := strings.Count(last.raw, g.Body[:40]), strings.Count(last.raw, "Clear with AC"); n != 1 || m != 1 {
+				t.Fatalf("the guide is in the conversation %d times, the notes %d", n, m)
+			}
+		})
+	}
+}

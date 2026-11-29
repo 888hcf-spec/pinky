@@ -1085,10 +1085,10 @@ func (ru *run) loop(ctx context.Context, cs *sdk.ClientSession, m model, tools [
 		mctx, mcancel := ru.budget(ctx)
 		t, err := m.send(mctx, results, text)
 		mcancel()
-		results, text = nil, ""
-		if err == nil {
-			guide = nil
-		}
+		// The results and the text, with the guides and notes in it, are in
+		// the conversation now even when the request failed: a continued
+		// task's next request adds to it.
+		results, text, guide = nil, "", nil
 		if t != nil {
 			ru.count(t.usage, cfg)
 		}
