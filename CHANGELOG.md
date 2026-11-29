@@ -6,6 +6,8 @@ What changed for people in each release of Pinky, newest first. A version is the
 
 - Ask Pinky, and Pinky on Android and iPhone, now read the notes learned in an app when a task first opens that app, instead of at the start of every task. Tasks that never open the app leave those notes out, and a task has room for more of your notes. Thanks @2907727365 for the question.
 - When you continue a task that stopped or failed while waiting for the model, Pinky no longer sends the model an app's guide a second time.
+- When an agent reads a phone's network traffic, a body Pinky can't decompress (br or zstd) now shows as one line with its size, encoding and type, instead of compressed bytes that read as noise. Thanks @pseudoyu.
+- Bodies compressed with deflate now show when an agent reads a phone's network traffic. Before, they often came back empty, with no word why. A gzip or deflate body that doesn't decompress now shows its size and encoding instead of nothing.
 
 ## 2026.1128.4 (2026-11-28)
 
