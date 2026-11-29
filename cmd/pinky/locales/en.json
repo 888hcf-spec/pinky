@@ -6342,7 +6342,7 @@
   },
   "gwStepUnlockedWindow": "Unlocked without asking (until {time})",
   "@gwStepUnlockedWindow": {
-    "description": "A step: Pinky unlocked the locked phone with its saved PIN for an agent's step, as unlock without asking (unlockWindowTitle) allows until time, such as 18:30. Shown only in other languages; in English the gateway's own words show.",
+    "description": "A step: Pinky unlocked the locked phone with its saved PIN for an agent's step, as unlock without asking (unlockWindowTitle) allows until time, such as 18:30, or 2026-11-30 09:30 when it ends on a later day than the step. Shown only in other languages; in English the gateway's own words show.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -11698,7 +11698,7 @@
   "@unlockWindowConfirming": {
     "description": "Under the switch Unlock without asking (unlockWindowTitle) while the system asks the person to confirm with Touch ID, Windows Hello or the keyring's password."
   },
-  "unlockWindowDesc": "Confirm once, and Pinky unlocks the phone for agents' tasks for up to 8 hours. Agents never see the PIN.",
+  "unlockWindowDesc": "Confirm once, and Pinky unlocks the phone for agents' tasks for up to 24 hours. Agents never see the PIN.",
   "@unlockWindowDesc": {
     "description": "Under the switch Unlock without asking (unlockWindowTitle), in Settings › Phones and in the ⋯ menu under a phone's mirror, while it is off."
   },
@@ -11752,7 +11752,7 @@
   },
   "unlockWindowFor": "{count, plural, one {# hour} other {# hours}}",
   "@unlockWindowFor": {
-    "description": "A button that turns unlock without asking on for this many hours, 1, 4 or 8, once the person confirms.",
+    "description": "A button that turns unlock without asking on for this many hours, 1, 4, 8, 12 or 24, once the person confirms.",
     "placeholders": {
       "count": {
         "type": "int",
@@ -11802,7 +11802,7 @@
   },
   "unlockWindowOnToast": "Until {time}, Pinky unlocks {name} for agents' tasks without asking.",
   "@unlockWindowOnToast": {
-    "description": "A notice once unlock without asking is on for a phone. time is when it ends, as the computer's clock shows it; name is the phone's name.",
+    "description": "A notice once unlock without asking is on for a phone. time is when it ends, as the computer's clock shows it, such as 18:30 or unlockWindowTomorrow; name is the phone's name.",
     "placeholders": {
       "time": {
         "type": "String",
@@ -11816,11 +11816,21 @@
   },
   "unlockWindowTitle": "Unlock without asking",
   "@unlockWindowTitle": {
-    "description": "A switch per phone, in Settings › Phones and in the ⋯ menu under its mirror: once the person confirms with Touch ID, Windows Hello or the keyring's password, Pinky enters the phone's saved PIN for 1, 4 or 8 hours whenever an agent's step finds the phone locked, without asking each time."
+    "description": "A switch per phone, in Settings › Phones and in the ⋯ menu under its mirror: once the person confirms with Touch ID, Windows Hello or the keyring's password, Pinky enters the phone's saved PIN for 1, 4, 8, 12 or 24 hours whenever an agent's step finds the phone locked, without asking each time."
+  },
+  "unlockWindowTomorrow": "{time} tomorrow",
+  "@unlockWindowTomorrow": {
+    "description": "When unlock without asking (unlockWindowTitle) ends, when that is tomorrow, put in for time in unlockWindowUntil and unlockWindowOnToast: Until 09:30 tomorrow. time is the time of day on the computer's clock.",
+    "placeholders": {
+      "time": {
+        "type": "String",
+        "example": "09:30"
+      }
+    }
   },
   "unlockWindowUntil": "Until {time} · {left} left",
   "@unlockWindowUntil": {
-    "description": "Under the switch Unlock without asking (unlockWindowTitle) while it is on. time is when it ends, such as 18:30; left is how long that is from now, such as unlockWindowHours.",
+    "description": "Under the switch Unlock without asking (unlockWindowTitle) while it is on. time is when it ends, such as 18:30 or unlockWindowTomorrow; left is how long that is from now, such as unlockWindowHours.",
     "placeholders": {
       "time": {
         "type": "String",
