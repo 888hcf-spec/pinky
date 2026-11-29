@@ -81,24 +81,33 @@ func (p *routeProvider) now() string {
 	return p.setting
 }
 
-func freePort(t *testing.T) int {
+// freePorts returns two distinct ports nothing listens on at 127.0.0.1
+// now. Keeping the first open until the second is bound stops Linux from
+// handing out the same ephemeral port twice in a row.
+func freePorts(t *testing.T) (int, int) {
 	t.Helper()
-	ln, err := net.Listen("tcp", "127.0.0.1:0")
+	ln1, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer ln.Close()
-	return ln.Addr().(*net.TCPAddr).Port
+	defer ln1.Close()
+	ln2, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln2.Close()
+	return ln1.Addr().(*net.TCPAddr).Port, ln2.Addr().(*net.TCPAddr).Port
 }
 
 var loopback = netip.MustParseAddr("127.0.0.1")
 
 func trafficOptions(t *testing.T, p driver.Provider, dir string) Options {
+	port, setupPort := freePorts(t)
 	return Options{
 		Providers: []driver.Provider{p}, Policy: testPolicy(t), TrustNewAgents: true, DataDir: dir,
 		ApprovalTimeout: 3 * time.Second, MaxBlock: 2 * time.Second, SettleMax: 200 * time.Millisecond,
 		PollInterval: 5 * time.Millisecond, DiscoverEvery: 20 * time.Millisecond, NoScreenshots: true,
-		TrafficPort: freePort(t), TrafficSetupPort: freePort(t),
+		TrafficPort: port, TrafficSetupPort: setupPort,
 		// The test's servers are on this computer, which the proxy's own
 		// dial refuses.
 		TrafficDial: func(ctx context.Context, network, addr string) (net.Conn, error) {
