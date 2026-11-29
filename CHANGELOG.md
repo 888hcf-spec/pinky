@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- Unlock without asking can now last 12 or 24 hours, besides 1, 4 and 8, and when it ends the next day it says so: "Until 09:30 tomorrow". Thanks @Sunday2014 for the idea.
+
 ## 2026.1129.2 (2026-11-29)
 
 - On Windows, when Claude Desktop isn't set to open Pinky's extension file, as with its Microsoft Store version, Connect now shows Pinky.mcpb in File Explorer and says to drag it into Claude Desktop's Settings › Extensions, instead of saying the extension opened in Claude Desktop. Thanks @jinxinkai for reporting it.

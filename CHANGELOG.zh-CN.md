@@ -2,6 +2,10 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
+## Unreleased
+
+- 「免确认解锁」现在除了 1、4、8 小时，还可以选 12 或 24 小时；第二天才结束时会写明，比如“明天 09:30 结束”。感谢 @Sunday2014 的建议。
+
 ## 2026.1129.2 (2026-11-29)
 
 - 在 Windows 上，如果 Claude Desktop 没有被设为打开 Pinky 扩展文件的应用（比如从 Microsoft Store 安装的版本），「接入」现在会在文件资源管理器中显示 Pinky.mcpb，并提示把它拖到 Claude Desktop 的「设置 › 扩展」里，不再误报“已在 Claude Desktop 中打开 Pinky 的扩展”。感谢 @jinxinkai 反馈。
