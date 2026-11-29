@@ -371,6 +371,43 @@ func TestTrafficFirstReadWithBodies(t *testing.T) {
 	}
 }
 
+// A body in an encoding Pinky cannot decode (br, zstd) is not shown: its
+// compressed bytes would read as noise.
+func TestTrafficUndecodedBody(t *testing.T) {
+	ctx := context.Background()
+	upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		w.Header().Set("Content-Encoding", "br")
+		w.Write([]byte("\x1b\x0f\x00\xf8\x25\xa2\x92\x6a\x6b\x0c\x87\x11\x49\x9e"))
+	}))
+	defer upstream.Close()
+	g, np := newTrafficGateway(t)
+	np.setAddrs(loopback)
+	if err := g.SetTraffic("pixel", true); err != nil {
+		t.Fatal(err)
+	}
+	s, _ := connect(t, g, "Look at requests")
+	var setup TrafficSetup
+	waitUntil(t, "the proxy", func() bool { setup, _ = g.TrafficSetup("pixel"); return len(setup.Proxies) == 1 })
+	resp, err := phoneClient(setup.Proxies[0]).Get(upstream.URL + "/a")
+	if err != nil {
+		t.Fatal(err)
+	}
+	resp.Body.Close()
+	waitUntil(t, "the request", func() bool { n, _ := g.cap.store.Len(); return n == 1 })
+	done := make(chan *Result, 1)
+	go func() { done <- s.Traffic(ctx, TrafficRequest{ID: "1", Bodies: true}) }()
+	n := waitNeedKind(t, g, NeedApproval)
+	if err := g.Decide(n.ID, AllowTask, ""); err != nil {
+		t.Fatal(err)
+	}
+	res := <-done
+	if res.Status != StatusSettled || !strings.Contains(res.Log, "Response body:\n(14 B of br-encoded application/json data, not shown)") ||
+		strings.Contains(res.Log, "\x1b") {
+		t.Fatalf("bodies: %q", res.Log)
+	}
+}
+
 // Hosts the person blocks pass through undecrypted and are kept only as
 // their host; the list is saved per phone.
 func TestTrafficBlocklist(t *testing.T) {
