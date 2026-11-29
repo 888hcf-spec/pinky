@@ -159,7 +159,7 @@ iOS 17.4 到 26 的 iPhone 通过手机上一个运行 WebDriverAgent 的应用�
 
 <p align="center"><img src="assets/readme/agents-zh.png" width="620" alt="「设置 › 智能体 › 接入智能体」：Claude Code 已接入；Claude Desktop、Codex、Cursor 和 VS Code 旁边是「接入」按钮"></p>
 
-- **Claude Desktop**：「接入」会在 Claude Desktop 里打开 Pinky 的扩展，在那里点「Install」。双击[发布页](https://github.com/DIYgod/pinky/releases/latest)上的 `pinky-<version>.mcpb` 效果一样。
+- **Claude Desktop**：「接入」会在 Claude Desktop 里打开 Pinky 的扩展，在那里点「Install」。双击[发布页](https://github.com/DIYgod/pinky/releases/latest)上的 `pinky-<version>.mcpb` 效果一样。在 Windows 上，如果 Claude Desktop 没有被设为打开这类文件（比如从 Microsoft Store 安装的版本），「接入」会改为在文件资源管理器中显示 `Pinky.mcpb`，请把它拖到 Claude Desktop 的「设置 › 扩展」里。
 - **其他 Agent**：「设置 › 智能体 › 手动添加智能体」会给出适用于你这份 Pinky 的命令，旁边有复制按钮。添加一个运行这条命令的 MCP 服务器（stdio）。用 Homebrew cask 或 Linux 软件包安装时，JSON 配置写成：
 
   ```json

@@ -10261,6 +10261,34 @@ func (msgs Messages) ConnectCopyOther() string {
 	return Catalog.Format(msgs.locale, "connectCopyOther", nil)
 }
 
+// ConnectDoneByHand says "{agent} isn't set to open Pinky's extension file on this computer, as happens with its Microsoft Store version. Drag …"
+// in the language the app shows.
+//
+// Under Claude Desktop in Settings › Agents, and on the sidebar's card,
+// on Windows only: Connect found that Windows doesn't open Pinky's
+// extension (.mcpb) with Claude Desktop, as with Claude Desktop from the
+// Microsoft Store, which doesn't register such files. So Pinky showed the
+// file in File Explorer instead of opening it, for the person to drag into
+// Claude Desktop. file is the file's name, Pinky.mcpb. Keep Settings ›
+// Extensions as Claude Desktop names it.
+func ConnectDoneByHand(agent string, file string) string {
+	return In(i18n.Locale()).ConnectDoneByHand(agent, file)
+}
+
+// ConnectDoneByHand says "{agent} isn't set to open Pinky's extension file on this computer, as happens with its Microsoft Store version. Drag …"
+// in the language of msgs.
+//
+// Under Claude Desktop in Settings › Agents, and on the sidebar's card,
+// on Windows only: Connect found that Windows doesn't open Pinky's
+// extension (.mcpb) with Claude Desktop, as with Claude Desktop from the
+// Microsoft Store, which doesn't register such files. So Pinky showed the
+// file in File Explorer instead of opening it, for the person to drag into
+// Claude Desktop. file is the file's name, Pinky.mcpb. Keep Settings ›
+// Extensions as Claude Desktop names it.
+func (msgs Messages) ConnectDoneByHand(agent string, file string) string {
+	return Catalog.Format(msgs.locale, "connectDoneByHand", map[string]any{"agent": agent, "file": file})
+}
+
 // ConnectDoneNow says "Connected. Ask {agent} to do something on your phone."
 // in the language the app shows.
 //
@@ -10663,6 +10691,24 @@ func (msgs Messages) ConnectRemovedRestart(agent string) string {
 	return Catalog.Format(msgs.locale, "connectRemovedRestart", map[string]any{"agent": agent})
 }
 
+// ConnectShowBundle says "Show {file}"
+// in the language the app shows.
+//
+// The link after connectDoneByHand, under Claude Desktop in Settings ›
+// Agents and on the sidebar's card (Windows only), which shows Pinky's
+// extension file in File Explorer again. file is its name, Pinky.mcpb.
+func ConnectShowBundle(file string) string { return In(i18n.Locale()).ConnectShowBundle(file) }
+
+// ConnectShowBundle says "Show {file}"
+// in the language of msgs.
+//
+// The link after connectDoneByHand, under Claude Desktop in Settings ›
+// Agents and on the sidebar's card (Windows only), which shows Pinky's
+// extension file in File Explorer again. file is its name, Pinky.mcpb.
+func (msgs Messages) ConnectShowBundle(file string) string {
+	return Catalog.Format(msgs.locale, "connectShowBundle", map[string]any{"file": file})
+}
+
 // ConnectShowCopy says "Show"
 // in the language the app shows.
 //
@@ -10839,6 +10885,24 @@ func ConnectTitle() string { return In(i18n.Locale()).ConnectTitle() }
 // then.
 func (msgs Messages) ConnectTitle() string {
 	return Catalog.Format(msgs.locale, "connectTitle", nil)
+}
+
+// ConnectToastByHand says "Showed Pinky's extension in File Explorer: drag it into {agent}"
+// in the language the app shows.
+//
+// A toast on Windows once Connect showed Pinky's extension (.mcpb) in File
+// Explorer instead of opening it in Claude Desktop, which isn't set to open
+// such files (connectDoneByHand).
+func ConnectToastByHand(agent string) string { return In(i18n.Locale()).ConnectToastByHand(agent) }
+
+// ConnectToastByHand says "Showed Pinky's extension in File Explorer: drag it into {agent}"
+// in the language of msgs.
+//
+// A toast on Windows once Connect showed Pinky's extension (.mcpb) in File
+// Explorer instead of opening it in Claude Desktop, which isn't set to open
+// such files (connectDoneByHand).
+func (msgs Messages) ConnectToastByHand(agent string) string {
+	return Catalog.Format(msgs.locale, "connectToastByHand", map[string]any{"agent": agent})
 }
 
 // ConnectToastConnected says "Connected {agent}"

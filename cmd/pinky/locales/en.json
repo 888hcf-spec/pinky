@@ -3484,6 +3484,20 @@
   "@connectCopyOther": {
     "description": "Settings › Agents › Add an agent: the accessibility label of the copy button next to the command under Other agents."
   },
+  "connectDoneByHand": "{agent} isn't set to open Pinky's extension file on this computer, as happens with its Microsoft Store version. Drag {file} from File Explorer into {agent}'s Settings › Extensions.",
+  "@connectDoneByHand": {
+    "description": "Under Claude Desktop in Settings › Agents, and on the sidebar's card, on Windows only: Connect found that Windows doesn't open Pinky's extension (.mcpb) with Claude Desktop, as with Claude Desktop from the Microsoft Store, which doesn't register such files. So Pinky showed the file in File Explorer instead of opening it, for the person to drag into Claude Desktop. file is the file's name, Pinky.mcpb. Keep Settings › Extensions as Claude Desktop names it.",
+    "placeholders": {
+      "agent": {
+        "type": "String",
+        "example": "Claude Desktop"
+      },
+      "file": {
+        "type": "String",
+        "example": "Pinky.mcpb"
+      }
+    }
+  },
   "connectDoneNow": "Connected. Ask {agent} to do something on your phone.",
   "@connectDoneNow": {
     "description": "Settings › Agents › Connect an agent: under an agent once Pinky is added, for an agent that reads the change at once.",
@@ -3652,6 +3666,16 @@
       }
     }
   },
+  "connectShowBundle": "Show {file}",
+  "@connectShowBundle": {
+    "description": "The link after connectDoneByHand, under Claude Desktop in Settings › Agents and on the sidebar's card (Windows only), which shows Pinky's extension file in File Explorer again. file is its name, Pinky.mcpb.",
+    "placeholders": {
+      "file": {
+        "type": "String",
+        "example": "Pinky.mcpb"
+      }
+    }
+  },
   "connectShowCopy": "Show",
   "@connectShowCopy": {
     "description": "Settings › Agents › Connect an agent: the link after connectKeptCopy that shows the copy of the agent's settings in Finder or the file manager."
@@ -3721,6 +3745,16 @@
   "connectTitle": "Connect an agent",
   "@connectTitle": {
     "description": "Settings › Agents: the heading of the part that connects the agents on this computer to Pinky (or, without that, says how to add one by hand), and its accessibility label; also the title of the sidebar's card that suggests connecting an agent while none is, and of the link under Tasks then."
+  },
+  "connectToastByHand": "Showed Pinky's extension in File Explorer: drag it into {agent}",
+  "@connectToastByHand": {
+    "description": "A toast on Windows once Connect showed Pinky's extension (.mcpb) in File Explorer instead of opening it in Claude Desktop, which isn't set to open such files (connectDoneByHand).",
+    "placeholders": {
+      "agent": {
+        "type": "String",
+        "example": "Claude Desktop"
+      }
+    }
   },
   "connectToastConnected": "Connected {agent}",
   "@connectToastConnected": {

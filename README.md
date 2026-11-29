@@ -159,7 +159,7 @@ In Pinky, open **Settings › Agents** and click **Connect** next to your agent.
 
 <p align="center"><img src="assets/readme/agents.png" width="620" alt="Settings › Agents › Connect an agent: Claude Code connected; Claude Desktop, Codex, Cursor and VS Code with Connect buttons"></p>
 
-- **Claude Desktop:** Connect opens Pinky's extension in Claude Desktop; click **Install** there. Double-clicking `pinky-<version>.mcpb` from the [release page](https://github.com/DIYgod/pinky/releases/latest) does the same.
+- **Claude Desktop:** Connect opens Pinky's extension in Claude Desktop; click **Install** there. Double-clicking `pinky-<version>.mcpb` from the [release page](https://github.com/DIYgod/pinky/releases/latest) does the same. On Windows, when Claude Desktop isn't set to open these files, as with its Microsoft Store version, Connect shows `Pinky.mcpb` in File Explorer instead, for you to drag into Claude Desktop's **Settings › Extensions**.
 - **Other agents:** **Settings › Agents › Add an agent by hand** shows the command for your copy of Pinky, with buttons that copy it. Add an MCP server (stdio) that runs it. In a JSON config, with the Homebrew cask or a Linux package:
 
   ```json
