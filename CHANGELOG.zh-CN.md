@@ -2,6 +2,10 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
+## Unreleased
+
+- 在 Windows 上，如果 Claude Desktop 没有被设为打开 Pinky 扩展文件的应用（比如从 Microsoft Store 安装的版本），「接入」现在会在文件资源管理器中显示 Pinky.mcpb，并提示把它拖到 Claude Desktop 的「设置 › 扩展」里，不再误报“已在 Claude Desktop 中打开 Pinky 的扩展”。感谢 @jinxinkai 反馈。
+
 ## 2026.1129.1 (2026-11-29)
 
 - 「交给 Pinky」以及 Android 和 iPhone 上的 Pinky 现在等任务第一次打开某个 App 时，才读取在这个 App 里学到的记忆，不再每个任务一开始就全部读一遍。用不到这个 App 的任务不会带上这些记忆，一个任务能装下的记忆也更多了。感谢 @2907727365 的提问。
