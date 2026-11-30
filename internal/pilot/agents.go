@@ -191,7 +191,7 @@ func (r *Runner) SteerFor(agent, id, text string) (Status, error) {
 		case r.runs[st.Device] != ru:
 			err = ErrCannotContinue
 		default:
-			err = r.continueRunLocked(ru, text, agent)
+			err = r.continueRunLocked(ru, text, agent, nil)
 		}
 		r.mu.Unlock()
 		if err == nil {
