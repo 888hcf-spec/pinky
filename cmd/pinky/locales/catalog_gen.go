@@ -4527,6 +4527,76 @@ func (msgs Messages) AskPlaceholder(phone string) string {
 	return Catalog.Format(msgs.locale, "askPlaceholder", map[string]any{"phone": phone})
 }
 
+// AskQuote says "Quote"
+// in the language the app shows.
+//
+// Ask Pinky's ended task: the item of the menu on Pinky's reply
+// (right-click), with Copy and Select All, that adds the selected part of
+// the reply to the next message, to show which part the message is about.
+func AskQuote() string { return In(i18n.Locale()).AskQuote() }
+
+// AskQuote says "Quote"
+// in the language of msgs.
+//
+// Ask Pinky's ended task: the item of the menu on Pinky's reply
+// (right-click), with Copy and Select All, that adds the selected part of
+// the reply to the next message, to show which part the message is about.
+func (msgs Messages) AskQuote() string {
+	return Catalog.Format(msgs.locale, "askQuote", nil)
+}
+
+// AskQuoteRemove says "Remove quote"
+// in the language the app shows.
+//
+// Ask Pinky's ended task: the tooltip of the button that takes a quoted
+// part of Pinky's reply out of the next message.
+func AskQuoteRemove() string { return In(i18n.Locale()).AskQuoteRemove() }
+
+// AskQuoteRemove says "Remove quote"
+// in the language of msgs.
+//
+// Ask Pinky's ended task: the tooltip of the button that takes a quoted
+// part of Pinky's reply out of the next message.
+func (msgs Messages) AskQuoteRemove() string {
+	return Catalog.Format(msgs.locale, "askQuoteRemove", nil)
+}
+
+// AskQuoteRemoveLabel says "Remove quote “{quote}”"
+// in the language the app shows.
+//
+// Ask Pinky's ended task: the accessible name of the button that takes a
+// quoted part of Pinky's reply out of the next message. The quote may be
+// cut short.
+func AskQuoteRemoveLabel(quote string) string { return In(i18n.Locale()).AskQuoteRemoveLabel(quote) }
+
+// AskQuoteRemoveLabel says "Remove quote “{quote}”"
+// in the language of msgs.
+//
+// Ask Pinky's ended task: the accessible name of the button that takes a
+// quoted part of Pinky's reply out of the next message. The quote may be
+// cut short.
+func (msgs Messages) AskQuoteRemoveLabel(quote string) string {
+	return Catalog.Format(msgs.locale, "askQuoteRemoveLabel", map[string]any{"quote": quote})
+}
+
+// AskQuoted says "Quoted from Pinky's reply: {quote}"
+// in the language the app shows.
+//
+// The accessible name of a quoted part of Pinky's reply: above the field
+// for the next message on Ask Pinky's ended task, and above the person's
+// message among a task's steps.
+func AskQuoted(quote string) string { return In(i18n.Locale()).AskQuoted(quote) }
+
+// AskQuoted says "Quoted from Pinky's reply: {quote}"
+// in the language of msgs.
+//
+// The accessible name of a quoted part of Pinky's reply: above the field
+// for the next message on Ask Pinky's ended task, and above the person's
+// message among a task's steps.
+func (msgs Messages) AskQuoted(quote string) string {
+	return Catalog.Format(msgs.locale, "askQuoted", map[string]any{"quote": quote})
+}
+
 // AskRead says "Pinky has already read it."
 // in the language the app shows.
 //
@@ -16989,6 +17059,24 @@ func GwStepAgentSaid(agent string, message string) string {
 // Shown only in other languages; in English the gateway's own words show.
 func (msgs Messages) GwStepAgentSaid(agent string, message string) string {
 	return Catalog.Format(msgs.locale, "gwStepAgentSaid", map[string]any{"agent": agent, "message": message})
+}
+
+// GwStepYouQuoted says "You quoted Pinky's reply"
+// in the language the app shows.
+//
+// A step: the person continued the task of Pinky's own agent with parts of
+// Pinky's reply quoted and no words of their own; the parts show with it.
+// Shown only in other languages; in English the gateway's own words show.
+func GwStepYouQuoted() string { return In(i18n.Locale()).GwStepYouQuoted() }
+
+// GwStepYouQuoted says "You quoted Pinky's reply"
+// in the language of msgs.
+//
+// A step: the person continued the task of Pinky's own agent with parts of
+// Pinky's reply quoted and no words of their own; the parts show with it.
+// Shown only in other languages; in English the gateway's own words show.
+func (msgs Messages) GwStepYouQuoted() string {
+	return Catalog.Format(msgs.locale, "gwStepYouQuoted", nil)
 }
 
 // GwStepYouSaid says "You said: “{message}”"
