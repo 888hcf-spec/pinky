@@ -2,6 +2,10 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
+## Unreleased
+
+- `pinky`、`pinky update`、`pinky daemon` 和 `pinky mcp` 收到不接受的选项时，现在只提示一次，并和 Pinky 的其他命令一样以状态码 2 退出；以前会把错误打印两遍，并以状态码 1 退出。感谢 @6moran。
+
 ## 2026.1129.3 (2026-11-29)
 
 - 「免确认解锁」现在除了 1、4、8 小时，还可以选 12 或 24 小时；第二天才结束时会写明，比如“明天 09:30 结束”。感谢 @Sunday2014 的建议。

@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- `pinky`, `pinky update`, `pinky daemon` and `pinky mcp` now report a flag they don't take once and exit with status 2, as Pinky's other commands do, instead of printing the error twice and exiting with 1. Thanks @6moran.
+
 ## 2026.1129.3 (2026-11-29)
 
 - Unlock without asking can now last 12 or 24 hours, besides 1, 4 and 8, and when it ends the next day it says so: "Until 09:30 tomorrow". Thanks @Sunday2014 for the idea.
