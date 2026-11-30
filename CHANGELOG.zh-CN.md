@@ -2,7 +2,7 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
-## Unreleased
+## 2026.1130.1 (2026-11-30)
 
 - `pinky`、`pinky update`、`pinky daemon` 和 `pinky mcp` 收到不接受的选项时，现在只提示一次，并和 Pinky 的其他命令一样以状态码 2 退出；以前会把错误打印两遍，并以状态码 1 退出。感谢 @6moran。
 
