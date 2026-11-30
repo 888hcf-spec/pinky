@@ -1544,6 +1544,34 @@
       }
     }
   },
+  "askQuote": "Quote",
+  "@askQuote": {
+    "description": "Ask Pinky's ended task: the item of the menu on Pinky's reply (right-click), with Copy and Select All, that adds the selected part of the reply to the next message, to show which part the message is about."
+  },
+  "askQuoteRemove": "Remove quote",
+  "@askQuoteRemove": {
+    "description": "Ask Pinky's ended task: the tooltip of the button that takes a quoted part of Pinky's reply out of the next message."
+  },
+  "askQuoteRemoveLabel": "Remove quote “{quote}”",
+  "@askQuoteRemoveLabel": {
+    "description": "Ask Pinky's ended task: the accessible name of the button that takes a quoted part of Pinky's reply out of the next message. The quote may be cut short.",
+    "placeholders": {
+      "quote": {
+        "type": "String",
+        "example": "Battery at 82%, charging."
+      }
+    }
+  },
+  "askQuoted": "Quoted from Pinky's reply: {quote}",
+  "@askQuoted": {
+    "description": "The accessible name of a quoted part of Pinky's reply: above the field for the next message on Ask Pinky's ended task, and above the person's message among a task's steps.",
+    "placeholders": {
+      "quote": {
+        "type": "String",
+        "example": "Battery at 82%, charging."
+      }
+    }
+  },
   "askRead": "Pinky has already read it.",
   "@askRead": {
     "description": "Ask Pinky, in red: the person tried to edit or withdraw a message that Pinky read in the meantime."
@@ -6403,6 +6431,10 @@
         "example": "Use the blue one"
       }
     }
+  },
+  "gwStepYouQuoted": "You quoted Pinky's reply",
+  "@gwStepYouQuoted": {
+    "description": "A step: the person continued the task of Pinky's own agent with parts of Pinky's reply quoted and no words of their own; the parts show with it. Shown only in other languages; in English the gateway's own words show."
   },
   "gwStepYouSaid": "You said: “{message}”",
   "@gwStepYouSaid": {

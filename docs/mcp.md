@@ -637,7 +637,7 @@ While the task runs, Pinky's agent reads the message before its next step. Once 
 
 The model gets your message marked as the agent's, apart from the person's, and is told the person's words win where they differ. Activity shows it as "Claude Code said: “…”", and your task's steps as `your message: “…”`. It approves nothing: risky steps still wait for the person.
 
-The person can write to the task and continue it in Pinky too, as their own. Either way it stays your task: it carries on as your session, with your scope and their rules, never as Pinky's.
+The person can write to the task and continue it in Pinky too, as their own. Either way it stays your task: it carries on as your session, with your scope and their rules, never as Pinky's. Your task's steps show their messages as `the person's message in Pinky: “…”`; when they quoted part of Pinky's reply, as `the person's message in Pinky, quoting Pinky's reply: “…”`, or `the person's message in Pinky: a quote of Pinky's reply, with no words of their own` when they sent the quote alone. The steps never hold what they quoted.
 
 Errors: `unsupported` for a task the person stopped (their Stop is theirs; tell them instead), for one Pinky can no longer carry on (the phone had another task of Pinky's since, or the app restarted), and while Ask Pinky is off; `device_busy` while Pinky's agent works on another task on that phone; `invalid_argument` for an empty message.
 
