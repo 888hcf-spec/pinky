@@ -248,6 +248,9 @@ type Step struct {
 	// From is, for a message, the agent that sent it; empty for the
 	// person's (Message.From).
 	From string
+	// Quoted is, for a message, how many passages of Pinky's reply it
+	// quoted (Message.Quotes). The passages stay out of the log.
+	Quoted int
 }
 
 // maxLog is how many steps Status.Log keeps.

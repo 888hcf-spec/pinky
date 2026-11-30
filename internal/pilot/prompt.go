@@ -2,6 +2,7 @@ package pilot
 
 import (
 	"fmt"
+	"regexp"
 	"strings"
 	"time"
 	"unicode"
@@ -105,7 +106,7 @@ func continueMessage(device, connected string, now time.Time, by string) string 
 // personMessages is what the person sent during the task, or to continue
 // it, as the model reads it: their own words, marked as theirs and apart
 // from any screen, after the passages of Pinky's reply they quoted, each
-// in a <quote> of its own.
+// in a <quote> of its own that no tag in the passage can end (defang).
 func personMessages(msgs []Message) string {
 	var b strings.Builder
 	agent := ""
@@ -136,7 +137,7 @@ func personMessages(msgs []Message) string {
 			b.WriteString("\n<message from=\"person\">\n")
 		}
 		for _, q := range m.Quotes {
-			fmt.Fprintf(&b, "<quote>\n%s\n</quote>\n", strings.TrimSpace(q))
+			fmt.Fprintf(&b, "<quote>\n%s\n</quote>\n", defang(strings.TrimSpace(q)))
 			quoted = true
 		}
 		if text := strings.TrimSpace(m.Text); text != "" {
@@ -153,6 +154,19 @@ func personMessages(msgs []Message) string {
 		b.WriteString("\n\nThey wrote in " + lang + ": write finish's summary in " + lang + ".")
 	}
 	return b.String()
+}
+
+// tagStart is the < of what could open or close a <quote> or a <message>
+// tag: < and then, past any spaces, slashes or other marks that are not
+// letters or digits, quote or message in any case ("</ Message", "< quote").
+var tagStart = regexp.MustCompile(`(?i)<([^\p{L}\p{N}<>]*(?:quote|message))`)
+
+// defang keeps a passage the person quoted inside its <quote>: it may hold
+// text from the phone's screen, and a tag in it would end the quote or the
+// message early and pass what follows off as the person's words. The < of
+// each such tag becomes ‹ (U+2039), which opens and closes nothing.
+func defang(quote string) string {
+	return tagStart.ReplaceAllString(quote, "‹$1")
 }
 
 // joinText puts two texts of a request one after the other.
