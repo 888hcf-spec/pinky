@@ -2,7 +2,7 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
-## Unreleased
+## 2026.1201.1 (2026-12-01)
 
 - iPhone 说屏幕是竖着的、前台 App 却是横屏时，Pinky 现在按 App 的方向读屏，元素的位置和画面一致。点按和滑动会被拒绝并说明原因，不会再点到别处；把 iPhone 竖过来拿就能恢复。感谢 @getdatasurge 反馈。
 - iPhone 报告的屏幕方向和前台 App 对不上，或者 Pinky 读不到屏幕信息时，日志里现在会记下 iPhone 报告的内容，用「帮助 › 发送反馈…」提交的报告就能看出原因。
