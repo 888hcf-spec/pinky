@@ -2,6 +2,12 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- On some Android phones, the Xiaomi Mi 10 Pro among them, screenshots, the live picture and recordings now show the phone's own colors; vivid colors used to look off. Thanks @Sdky for reporting it.
+- Screenshots Pinky takes from a phone's video, when an Android phone works in the background or an iPhone is connected over Wi-Fi, are no longer slightly darker than the phone's own.
+- PNG screenshots Pinky saves are now marked as sRGB, as the phone's own screenshots are.
+
 ## 2026.1201.1 (2026-12-01)
 
 - When an iPhone says its screen is upright while the app in front is in landscape, Pinky now reads the screen the way the app shows it, so elements are where they appear. Taps and swipes are refused with the reason instead of landing in the wrong place, and work again once the iPhone is held upright. Thanks @getdatasurge for reporting it.

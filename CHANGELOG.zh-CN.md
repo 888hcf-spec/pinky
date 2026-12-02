@@ -2,6 +2,12 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
+## Unreleased
+
+- 在部分 Android 手机上（包括小米 10 Pro），截图、实时画面和录像的颜色现在和手机上一致，以前鲜艳的颜色会偏。感谢 @Sdky 反馈。
+- Android 手机开启「后台工作」或 iPhone 通过 Wi-Fi 连接时，Pinky 从手机视频截取的截图不再比手机自己的截图略暗。
+- Pinky 保存的 PNG 截图现在和手机自己的截图一样，带有 sRGB 色彩标记。
+
 ## 2026.1201.1 (2026-12-01)
 
 - iPhone 说屏幕是竖着的、前台 App 却是横屏时，Pinky 现在按 App 的方向读屏，元素的位置和画面一致。点按和滑动会被拒绝并说明原因，不会再点到别处；把 iPhone 竖过来拿就能恢复。感谢 @getdatasurge 反馈。
