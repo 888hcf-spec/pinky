@@ -2,6 +2,11 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
+## Unreleased
+
+- 打开「设置 › 手机 › 免密码重启设备服务」后，Pinky 正在找回 Mac 在 Wi-Fi 上弄丢的 iPhone 时，智能体的下一步现在会等 iPhone 回来，不再让智能体过一分钟再试。
+- Mac 在 Wi-Fi 上弄丢的 iPhone 回来的那一刻，恰好连接它的智能体现在会等 iPhone 连上，不会再偶尔被告知手机离线。
+
 ## 2026.1203.4 (2026-12-03)
 
 - 在 Android 上，智能体所用的后台显示器在手机仍连着时自己关掉后，Pinky 现在会在智能体的下一步另开一个，不再每次读屏都报 no display 错误；同一个任务里再关一次，任务就改到手机自己的屏幕上。感谢 @haoxueren 反馈。

@@ -1130,6 +1130,13 @@ func withUnknownApps(res *Result, unknown []unknownApp) *Result {
 func (g *Gateway) firstScreen(ctx context.Context, l *lease) *Result {
 	g.recoverLost(ctx, l)
 	g.mu.Lock()
+	for !l.ended && g.waitMovingLocked(ctx, l.dev) {
+		// Pinky opens it again, or it moves between its cable and Wi-Fi,
+		// as in gateOnce: a phone the device service had lost when the
+		// agent connected may be back by now, brought back by discovery's
+		// restart or listed again by the service, and recoverLost does not
+		// wait for a phone that is back (wifi.go).
+	}
 	if waitingLocked(l.dev) {
 		res := setupResultLocked(l.dev, fmt.Sprintf("Connected to %s for “%s”. The phone is connected but waits for a step before Pinky can use it.",
 			l.dev.name(), l.task.title))
