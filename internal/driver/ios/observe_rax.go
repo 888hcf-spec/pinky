@@ -535,7 +535,12 @@ func (d *Device) raxTree(ctx context.Context, rax *raxSession, trace *[]string, 
 	note := func(format string, args ...any) {
 		*trace = append(*trace, fmt.Sprintf("%v ", time.Since(t0).Round(time.Millisecond))+fmt.Sprintf(format, args...))
 	}
-	note("input %v ago, trusted %v", t0.Sub(input).Round(time.Millisecond), trusted)
+	if input.IsZero() {
+		// No input yet: t0.Sub would give the longest Duration there is.
+		note("no input yet, trusted %v", trusted)
+	} else {
+		note("input %v ago, trusted %v", t0.Sub(input).Round(time.Millisecond), trusted)
+	}
 	var stop atomic.Bool
 	apps := make(chan *axpObject, 1)
 	walked := walkDetached(ctx, rax, d.walkLimits(), &stop, func(app *axpObject) {
