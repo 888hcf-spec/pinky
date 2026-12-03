@@ -449,7 +449,7 @@ The result lists the folder, then one line per file: `path · size · modified �
 - `push` asks the person first (rule `Files`), like an Ask action: up to 45 s, then `approval_pending`. "Allow for this task" covers later pushes in the task. Read-only mode refuses it (`blocked_by_policy`, rule `Read-only`), and read-only and watch-only agents get `scope_denied`: they may only list and pull.
 - Paths that leave the folder (`..`, absolute paths) are `invalid_argument`; files that are not there are `not_found`. Symbolic links in the computer's folder are not copied, and a pull replaces a link in its way instead of writing through it.
 - Each call is a step in the task's history ("Copied 2 files from the phone: a.txt, b.png").
-- Files pushed to Android show in the phone's gallery and photo pickers: Pinky asks the media scanner for them on Android 10 and earlier, and later versions find them by themselves.
+- Files pushed to Android show in the phone's gallery and photo pickers: Pinky asks the media scanner for each one, which publishes it within a second. Without that, Android 10 and earlier leave it out, and later versions keep it pending, hidden from other apps.
 
 #### Uploading a file
 
