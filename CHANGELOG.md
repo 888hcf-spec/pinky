@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- `pinky decide`, which answers approvals while Pinky runs fake phones for testing (`pinky daemon --fake`), now refuses a decision it doesn't take and lists the ones it does, where a typo used to be passed on and fail with an unrelated error. It exits with status 2 for that and for a missing word, as Pinky's other commands do. Thanks @6moran.
+
 ## 2026.1202.2 (2026-12-02)
 
 - `pinky helper` now exits with status 2 instead of 1 when its command line is wrong, as Pinky's other commands do, so a script can tell a mistyped command from an install that failed. A flag it doesn't take is reported once instead of twice. Thanks @6moran.
