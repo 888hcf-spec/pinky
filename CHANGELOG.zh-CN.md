@@ -2,6 +2,10 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
+## Unreleased
+
+- 在 Windows 上用 iPhone 时，手机断开闲置的连接后，查看屏幕或打开 App 不会再失败一次：Pinky 会像在 Mac 上一样重新连接、再试一次。Windows 用中文或其他语言时也一样。
+
 ## 2026.1203.1 (2026-12-03)
 
 - 用模拟手机测试时回答审批的 `pinky decide`（`pinky daemon --fake`）现在会拒绝它不认识的答复，并列出可以用的词；以前写错的词会被原样传下去，报出不相干的错误。遇到这种情况或少写了参数时，它现在都以状态码 2 退出，和 Pinky 的其他命令一样。感谢 @6moran。

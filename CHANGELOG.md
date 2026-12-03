@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- With an iPhone on Windows, looking at its screen or opening an app no longer fails once after the phone drops a connection that has gone quiet: Pinky connects again and tries once more, as it does on a Mac. This works with Windows in any language.
+
 ## 2026.1203.1 (2026-12-03)
 
 - `pinky decide`, which answers approvals while Pinky runs fake phones for testing (`pinky daemon --fake`), now refuses a decision it doesn't take and lists the ones it does, where a typo used to be passed on and fail with an unrelated error. It exits with status 2 for that and for a missing word, as Pinky's other commands do. Thanks @6moran.
