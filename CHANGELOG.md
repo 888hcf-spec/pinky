@@ -2,7 +2,7 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
-## Unreleased
+## 2026.1203.2 (2026-12-03)
 
 - With an iPhone on Windows, looking at its screen or opening an app no longer fails once after the phone drops a connection that has gone quiet: Pinky connects again and tries once more, as it does on a Mac. This works with Windows in any language.
 
