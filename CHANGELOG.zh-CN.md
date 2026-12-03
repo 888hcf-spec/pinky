@@ -2,7 +2,7 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
-## Unreleased
+## 2026.1203.4 (2026-12-03)
 
 - 在 Android 上，智能体所用的后台显示器在手机仍连着时自己关掉后，Pinky 现在会在智能体的下一步另开一个，不再每次读屏都报 no display 错误；同一个任务里再关一次，任务就改到手机自己的屏幕上。感谢 @haoxueren 反馈。
 - 在 Android 11 及以上，智能体拷到手机 Pinky 文件夹里的图片现在也会马上出现在相册和图片选择器里，和 Android 10 及更早的系统一样。感谢 @haoxueren 反馈。
