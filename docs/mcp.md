@@ -148,7 +148,7 @@ note: "<the person's note>"
 | `blocked_by_policy` | A rule denied the action; `rule` names it (`credentials` for password and code fields, `Read-only`, `Finance apps`, …) |
 | `approval_denied` | The person said no, or nobody answered in time; `note` may say why |
 | `approval_pending` | The call blocked for 45 s; repeat it with `approval_id` |
-| `stale` | The screen changed while the approval waited, or another app came to the front by itself since the agent's last result (see [phone_observe](#phone_observe)), so nothing was done |
+| `stale` | The screen changed while the approval waited, another app came to the front by itself since the agent's last result (see [phone_observe](#phone_observe)), or the background display closed by itself and took its apps with it (the next call opens another, or uses the phone's own screen once one has closed before in the task), so nothing was done |
 | `user_took_over` | The person took over; returned at once with the current screen. Later calls return `paused` until they hand back |
 | `paused` | The person is in control. Wait with `phone_handoff` |
 | `stopped` | The person pressed Stop; the lease is gone, and this session may not use that phone again |

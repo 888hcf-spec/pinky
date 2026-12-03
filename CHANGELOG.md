@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- On Android, when the background display an agent works on closes by itself while the phone stays connected, Pinky now opens a new one at the agent's next step instead of failing every screen read with "no display". If it closes again in the same task, the task moves to the phone's own screen. Thanks @haoxueren for reporting it.
+
 ## 2026.1203.3 (2026-12-03)
 
 - Pinky now reminds agents that when another of their tools can do a step directly, such as the app's own MCP server, they should use it instead of tapping through the app on your phone, unless you asked for that step on the phone.

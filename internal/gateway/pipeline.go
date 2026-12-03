@@ -664,14 +664,14 @@ func (g *Gateway) launchUnread(ctx context.Context, l *lease, c Call, a Action) 
 // screen the driver cannot read (one that never stops changing, GitHub
 // issue #174, or a stalled app): Home is the way out of such a screen, the
 // rules allow it in any app, and the read after it says where the phone
-// went. Not when the phone is gone, locked or held by someone else, or the
-// call is out of time; then, and for any other action, it returns nil and
-// the read's error stands.
+// went. Not when the phone or its background display is gone, the phone is
+// locked or held by someone else, or the call is out of time; then, and
+// for any other action, it returns nil and the read's error stands.
 func (g *Gateway) homeUnread(ctx context.Context, l *lease, c Call, a Action, err error) *Result {
 	if a.Tool != "key" || a.Key != "home" || ctx.Err() != nil {
 		return nil
 	}
-	for _, stop := range []error{driver.ErrOffline, driver.ErrLocked, driver.ErrStoppedOnPhone, driver.ErrBusy, errOutOfTime, context.Canceled} {
+	for _, stop := range []error{driver.ErrOffline, driver.ErrLocked, driver.ErrStoppedOnPhone, driver.ErrBusy, errOutOfTime, context.Canceled, errBackgroundClosed} {
 		if errors.Is(err, stop) {
 			return nil
 		}
@@ -2376,6 +2376,9 @@ func (g *Gateway) readError(l *lease, err error) *Result {
 		return statusResult(StatusLocked, "The phone is locked. Call phone_handoff so the person can unlock it.")
 	case errors.Is(err, driver.ErrUnsupported):
 		return errResult(ErrUnsupported, "%v", err)
+	case errors.Is(err, errBackgroundClosed):
+		return statusResult(StatusStale, "Nothing was done: %v. Call it again: Pinky first opens another background display, "+
+			"or uses the phone's own screen if one closed before in this task. The apps open on the old display closed with it.", err)
 	case errors.Is(err, errOutOfTime):
 		return outOfTimeBeforeAction(g.opt.CallBudget)
 	case errors.Is(err, context.Canceled):
@@ -2461,6 +2464,13 @@ func (g *Gateway) observeOCR(ctx context.Context, d *device, mode readOCR) (*scr
 	s, err := dev.Observe(ctx, opt)
 	if err != nil && video != nil {
 		video.readFailed(readTok)
+	}
+	if e, ok := dev.(driver.Ender); ok && err != nil && onBG {
+		if why := e.Ended(); why != nil {
+			// The display closed by itself, with the phone still
+			// connected: the agent's next call gets another (readyScreen).
+			err = fmt.Errorf("%w (%v)", errBackgroundClosed, why)
+		}
 	}
 	if err != nil && onBG && errors.Is(err, driver.ErrUnsupported) {
 		// The display cannot be read (Android keeps some virtual displays

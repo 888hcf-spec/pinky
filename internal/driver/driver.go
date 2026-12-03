@@ -898,6 +898,15 @@ type Backgrounder interface {
 	OpenBackground(ctx context.Context, opt BackgroundOptions) (Device, error)
 }
 
+// Ender is a Device that can end while its phone stays connected, as a
+// background display does when Android removes it or its session ends.
+// Ended returns why it ended, or nil while it works or before that is
+// known; it does not block. A display that went with its phone's
+// connection is not reported: the phone's driver goes offline instead.
+type Ender interface {
+	Ended() error
+}
+
 // LinkOpener is a Device that opens links: web addresses and app links
 // (deep links) such as myapp://item/42. The gateway asks LinkApp which app
 // opens a link and judges that app by the rules; OpenLink then opens the
