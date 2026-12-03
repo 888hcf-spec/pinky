@@ -2,7 +2,7 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
-## Unreleased
+## 2026.1203.5 (2026-12-03)
 
 - 打开「设置 › 手机 › 免密码重启设备服务」后，Pinky 正在找回 Mac 在 Wi-Fi 上弄丢的 iPhone 时，智能体的下一步现在会等 iPhone 回来，不再让智能体过一分钟再试。
 - Mac 在 Wi-Fi 上弄丢的 iPhone 回来的那一刻，恰好连接它的智能体现在会等 iPhone 连上，不会再偶尔被告知手机离线。
