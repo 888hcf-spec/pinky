@@ -2,6 +2,10 @@
 
 Pinky 每个版本给用户带来了哪些变化，最新的在最前面。版本号是发布当天的日期（Asia/Shanghai 时区）加上当天的序号：2026.1107.2 是 2026 年 11 月 7 日的第二个版本。还没发布的说明先放在“Unreleased”下面，由下一个版本带走。英文版见 [CHANGELOG.md](CHANGELOG.md)；发布流程见 [docs/RELEASING.md](docs/RELEASING.md)。
 
+## Unreleased
+
+- Pinky 现在会提醒智能体：它手上的其他工具（比如 App 自己的 MCP 服务器）能直接完成的步骤，就用那个工具做，不用在手机上一步步点；你要求在手机上做的除外。
+
 ## 2026.1203.2 (2026-12-03)
 
 - 在 Windows 上用 iPhone 时，手机断开闲置的连接后，查看屏幕或打开 App 不会再失败一次：Pinky 会像在 Mac 上一样重新连接、再试一次。Windows 用中文或其他语言时也一样。
