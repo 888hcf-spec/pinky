@@ -9,6 +9,7 @@ import (
 	"hash/fnv"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -190,6 +191,8 @@ func TestDeviceSettleTrace(t *testing.T) {
 		}
 		return nil
 	}
+	// find returns the first element on the screen with one of labels (any
+	// label when nil) that pick accepts.
 	find := func(labels []string, pick func(screen.Element) bool) (screen.Element, bool) {
 		s, err := d.Observe(ctx, driver.ObserveOptions{})
 		if err != nil {
@@ -197,10 +200,8 @@ func TestDeviceSettleTrace(t *testing.T) {
 			return screen.Element{}, false
 		}
 		for _, e := range s.Elements {
-			for _, l := range labels {
-				if e.Label == l && !e.Bounds.Empty() && (pick == nil || pick(e)) {
-					return e, true
-				}
+			if !e.Bounds.Empty() && (labels == nil || slices.Contains(labels, e.Label)) && (pick == nil || pick(e)) {
+				return e, true
 			}
 		}
 		return screen.Element{}, false
@@ -212,32 +213,72 @@ func TestDeviceSettleTrace(t *testing.T) {
 		if err := act("launch Settings", 4*time.Second, func() error { return d.Launch(ctx, "com.apple.Preferences") }); err != nil {
 			return err
 		}
-		// Settings opens where it was left: back to the top of its first
-		// page, by a swipe down and the back key in turn.
-		sw, sh := d.screen().Width, d.screen().Height
-		if sw == 0 || sh == 0 {
-			sw, sh = 1125, 2436
+		w, h := d.screen().Width, d.screen().Height
+		if w == 0 || h == 0 {
+			w, h = 1125, 2436
 		}
-		g, ok := find(general, nil)
-		for i := 0; !ok && i < 5; i++ {
-			// An "input" event ends the trace of the step before: what
-			// moves after it is not that step's doing.
-			var err error
-			if i%2 == 0 {
-				add("input", time.Now(), "swipe down")
-				err = d.Swipe(ctx, screen.Point{X: sw / 2, Y: sh * 3 / 8}, screen.Point{X: sw / 2, Y: sh * 3 / 4}, 300*time.Millisecond)
-			} else {
-				add("input", time.Now(), "back key")
-				err = d.Key(ctx, driver.KeyBack)
-			}
-			if err != nil {
+		// input sends input that belongs to no step and lets what it moves
+		// come to rest. Its "input" event ends the trace of the step
+		// before: what moves after it is not that step's doing.
+		input := func(name string, f func() error) error {
+			add("input", time.Now(), name)
+			if err := f(); err != nil {
 				return err
 			}
 			time.Sleep(2500 * time.Millisecond)
-			g, ok = find(general, nil)
+			return nil
 		}
-		if !ok {
-			return fmt.Errorf("no General row in Settings")
+		swipeDown := func() error {
+			return d.Swipe(ctx, screen.Point{X: w / 2, Y: h * 3 / 8}, screen.Point{X: w / 2, Y: h * 3 / 4}, 300*time.Millisecond)
+		}
+		// generalRow finds the General row of Settings' first page in the
+		// middle of the screen, where the title of the General page, which
+		// says General too, never is. It drags the list up slowly until the
+		// row is there: on a small phone it lies below the screen's bottom
+		// while the page is at its top.
+		generalRow := func() (screen.Element, error) {
+			for i := 0; ; i++ {
+				g, ok := find(general, func(e screen.Element) bool {
+					c := e.Bounds.Center()
+					return c.Y > h/5 && c.Y < h*3/4
+				})
+				switch {
+				case ok:
+					return g, nil
+				case i == 4:
+					return screen.Element{}, fmt.Errorf("no General row in Settings")
+				}
+				from := screen.Point{X: w / 2, Y: h * 6 / 10}
+				if err := input("drag up", func() error {
+					return d.Drag(ctx, driver.Drag{From: from, Stops: []driver.DragStop{{
+						Point: screen.Point{X: from.X, Y: from.Y - h/4}, Move: 800 * time.Millisecond, Pause: 300 * time.Millisecond,
+					}}})
+				}); err != nil {
+					return screen.Element{}, err
+				}
+			}
+		}
+		// Settings opens where it was left: back to its first page, which
+		// has no button at the top left, and to the top of it.
+		for range 4 {
+			if _, ok := find(nil, func(e screen.Element) bool {
+				c := e.Bounds.Center()
+				return e.Role == screen.RoleButton && c.X < w/3 && c.Y < 400
+			}); !ok {
+				break
+			}
+			if err := input("back key", func() error { return d.Key(ctx, driver.KeyBack) }); err != nil {
+				return err
+			}
+		}
+		for range 2 {
+			if err := input("swipe down", swipeDown); err != nil {
+				return err
+			}
+		}
+		g, err := generalRow()
+		if err != nil {
+			return err
 		}
 		var back screen.Element
 		goBack := func(i int) error {
@@ -274,17 +315,10 @@ func TestDeviceSettleTrace(t *testing.T) {
 				return err
 			}
 		}
-		w, h := d.screen().Width, d.screen().Height
-		if w == 0 || h == 0 {
-			w, h = 1125, 2436
-		}
 		if err := act("swipe up", 4*time.Second, func() error {
 			return d.Swipe(ctx, screen.Point{X: w / 2, Y: h * 3 / 4}, screen.Point{X: w / 2, Y: h * 3 / 8}, 300*time.Millisecond)
 		}); err != nil {
 			return err
-		}
-		swipeDown := func() error {
-			return d.Swipe(ctx, screen.Point{X: w / 2, Y: h * 3 / 8}, screen.Point{X: w / 2, Y: h * 3 / 4}, 300*time.Millisecond)
 		}
 		if err := act("swipe down", 4*time.Second, swipeDown); err != nil {
 			return err
@@ -316,14 +350,14 @@ func TestDeviceSettleTrace(t *testing.T) {
 		}
 		// Once the phone stopped sending frames (about 7 s after the last
 		// change): a tap that changes nothing, in the margin beside the
-		// General row, which belongs to no row of the inset list (back at
-		// its top); then General itself, whose first frames show how soon
-		// an idle phone answers; back by the back key; and two more taps in
-		// the margin while the phone still sends frames. Should the margin
-		// tap open a page after all, the test goes back and leaves the rest.
-		g2, ok := find(general, nil)
-		if !ok {
-			return fmt.Errorf("no General row after the scrolls")
+		// General row, which belongs to no row of the inset list; then
+		// General itself, whose first frames show how soon an idle phone
+		// answers; back by the back key; and two more taps in the margin
+		// while the phone still sends frames. Should the margin tap open a
+		// page after all, the test goes back and leaves the rest.
+		g2, err := generalRow()
+		if err != nil {
+			return fmt.Errorf("after the scrolls: %w", err)
 		}
 		margin := screen.Point{X: max(4, w/90), Y: g2.Bounds.Center().Y}
 		add("idle", time.Now(), "8s")
@@ -333,8 +367,8 @@ func TestDeviceSettleTrace(t *testing.T) {
 		}); err != nil {
 			return err
 		}
-		if g3, ok := find(general, nil); !ok || g3.Bounds != g2.Bounds {
-			t.Logf("the margin tap changed the page (%v, %v): going back", ok, g3.Bounds)
+		if _, ok := find(general, func(e screen.Element) bool { return e.Bounds == g2.Bounds }); !ok {
+			t.Log("the margin tap changed the page: going back")
 			if err := goBack(3); err != nil {
 				return err
 			}
