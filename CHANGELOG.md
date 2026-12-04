@@ -5,6 +5,8 @@ What changed for people in each release of Pinky, newest first. A version is the
 ## Unreleased
 
 - On iPhone, a row partly under the navigation bar, the status bar or a floating search bar now shows agents only the part a tap reaches, or nothing when too little of it does, so tapping it no longer lands on the bar.
+- On Android, a list row that the app's own bottom bar or floating button partly covers now shows agents only its visible part, or not at all when too little of it shows, so tapping it no longer presses the button on top, such as Post.
+- In chat apps, a message field whose channel or contact name has a search word in it, such as Slack's "Message #find-a-job", is no longer taken for a search box: agents working read-only can no longer type into it, pressing Enter there asks you first when "Ask before payments, messages and deletions" is chosen in Settings › Safety, and when the chat shows prices, its Send button counts as sending a message rather than as a payment.
 
 ## 2026.1204.4 (2026-12-04)
 
