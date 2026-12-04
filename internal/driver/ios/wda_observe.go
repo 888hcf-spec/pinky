@@ -185,6 +185,14 @@ const xcWebView = 58
 // and buttons leave uncovered, as on the iOS 27 path too (inScrollAreas,
 // GitHub issue #267).
 //
+// A web view WDA calls not visible is left out with its page. While an app
+// shows a menu or a sheet over a page, XCTest calls the app's own views
+// under it not visible, the web view and the toolbar included, but not the
+// page's elements, which WebKit's content process describes: on the iPhone
+// 17e Simulator (iOS 27.0, WDA 16.15.3, 2026-12-04) Safari's menu for a
+// file input and the file picker it opens left the page's elements listed
+// as visible, under the menu and the picker.
+//
 // app begins every element's path (wdaTreeApp).
 func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]screen.Element, bool, screen.Rect) {
 	var out []screen.Element
@@ -233,6 +241,9 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 		case xcTabBar:
 			inTabBar = true
 		case xcWebView:
+			if !e.Visible {
+				return // a page under a menu or a sheet (see above)
+			}
 			inWeb = true
 		}
 		if sys[n] && !inKeyboard {
