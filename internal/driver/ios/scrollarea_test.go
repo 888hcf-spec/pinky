@@ -194,6 +194,67 @@ Native 0,990 750x100
 Banner 0,1000 750x80
 `,
 		},
+		{
+			// Settings on an iPhone 13 mini (iOS 27.0.1) listed a row by its
+			// middle, which lay under the navigation bar, listed before the
+			// list. The bar covers the list's rows wherever it is listed, and
+			// so does the status bar above it: a row whose middle lies there
+			// goes.
+			name: "a navigation bar and the status bar over the rows",
+			nodes: []tn{
+				{0, xcNavigationBar, "", axpRect{0, 20, 375, 44}, false, false},
+				{1, xcStaticText, "Settings", axpRect{150, 32, 75, 20}, true, false},
+				{0, xcCollectionView, "", axpRect{0, 0, 375, 667}, false, false},
+				{3, xcButton, "Apple Account", axpRect{16, -60, 343, 80}, true, false},
+				{3, xcButton, "Control Centre", axpRect{16, 30, 343, 60}, true, false},
+				{3, xcButton, "Accessibility", axpRect{16, 100, 343, 44}, true, false},
+			},
+			want: `Settings 300,64 150x40
+Control Centre 32,128 686x52
+Accessibility 32,200 686x88
+`,
+		},
+		{
+			// A navigation bar covers nothing of an area that does not reach
+			// under all of it, such as a sheet whose top lies below the
+			// bar's.
+			name: "a navigation bar above an area",
+			nodes: []tn{
+				{0, xcNavigationBar, "", axpRect{0, 20, 375, 44}, false, false},
+				{0, xcCollectionView, "", axpRect{0, 40, 375, 627}, false, false},
+				{2, xcButton, "Sheet row", axpRect{16, 45, 343, 30}, true, false},
+			},
+			want: "Sheet row 32,90 686x60\n",
+		},
+		{
+			// Nor of the area it lies in, which it scrolls with.
+			name: "a navigation bar in a scroll area",
+			nodes: []tn{
+				{0, xcScrollView, "", axpRect{0, 0, 375, 667}, false, false},
+				{1, xcNavigationBar, "", axpRect{0, 100, 375, 44}, false, false},
+				{1, xcButton, "Header row", axpRect{16, 110, 343, 30}, true, false},
+			},
+			want: "Header row 32,220 686x60\n",
+		},
+		{
+			// Settings' search field floats over the bottom of its list in a
+			// glass capsule, and a tap up to 30 points above or below the
+			// field does not reach the rows behind. A row whose middle lies
+			// in that band keeps its part above it; one that lies within it
+			// goes.
+			name: "a search field's reach",
+			nodes: []tn{
+				{0, xcCollectionView, "", axpRect{0, 0, 375, 667}, false, false},
+				{1, xcButton, "Siri", axpRect{16, 492, 343, 52}, true, false},
+				{1, xcButton, "Face ID", axpRect{16, 552, 343, 52}, true, false},
+				{1, xcButton, "Privacy", axpRect{16, 604, 343, 52}, true, false},
+				{0, xcSearchField, "Search", axpRect{28, 600, 319, 28}, true, false},
+			},
+			want: `Siri 32,984 686x104
+Face ID 32,1104 686x36
+Search 56,1200 638x56
+`,
+		},
 	} {
 		got, _, _ := raxScreenElements(walkOf(c.nodes...), 2, 750, 1334, "com.xingin.discover")
 		if g := boxes(got); g != c.want {
@@ -271,6 +332,29 @@ Reply 300,110 60x30
 Inner 0,150 375x100
 Native 0,495 375x50
 Banner 0,500 375x40
+`,
+		},
+		{
+			// Settings on the iOS 27.0 Simulator: the navigation bar cut a
+			// row down to its part above the bar, under the status bar, where
+			// a tap scrolls the list back to the top. The search field's
+			// capsule is in the tree here, and the field's reach beyond it
+			// counts as on the iOS 27 path.
+			name: "a navigation bar and the status bar over the rows",
+			root: wnode("Application", "Settings", 0, 0, w, h, false,
+				wnode("Window", "", 0, 0, w, h, false,
+					wnode("NavigationBar", "Settings", 0, 20, w, 44, false,
+						wnode("StaticText", "Settings", 150, 32, 75, 20, true)),
+					wnode("CollectionView", "", 0, 0, w, h, false,
+						wnode("Button", "Apple Account", 16, -30, 343, 80, true),
+						wnode("Button", "Control Centre", 16, 30, 343, 60, true),
+						wnode("Button", "Face ID", 16, 548, 343, 52, true)),
+					wnode("Other", "", 28, 590, 319, 48, false,
+						wnode("SearchField", "Search", 28, 600, 319, 28, true)))),
+			want: `Settings 150,32 75x20
+Control Centre 16,64 343x26
+Face ID 16,548 343x22
+Search 28,600 319x28
 `,
 		},
 	} {

@@ -751,6 +751,7 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 		inArea[i], own[i] = -1, -1
 	}
 	var areas []scrollArea
+	var tops []topBar
 	var at []walkedEl // where each of out came from
 	bar := h / 4      // the tallest a bar may be
 	var out []screen.Element
@@ -798,6 +799,9 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 		if e.HasFrame && e.Visible && placed && !e.Web {
 			rects[i] = pixelRect(e.Frame, scale, w, h)
 		}
+		if isTopBar(e.Type, rects[i], h) {
+			tops = append(tops, topBar{r: rects[i], area: inArea[i]})
+		}
 		if i > 0 && isScrollArea(e.Type) && e.Visible && !e.Web {
 			own[i] = len(areas)
 			areas = append(areas, scrollArea{r: rects[i], up: inArea[i], end: i + 1})
@@ -828,7 +832,7 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 			Role: role, Label: label, Bounds: r, States: states,
 			Source: screen.SourceTree, Path: paths[i], ID: e.Ident, Content: raxContent(e, role), Hint: raxHint(e, role),
 		})
-		at = append(at, walkedEl{pos: i, area: inArea[i], web: e.Web, bars: barsOf(els, rects, inArea, i, bar)})
+		at = append(at, walkedEl{pos: i, area: inArea[i], web: e.Web, bars: barsOf(els, rects, inArea, i, bar), pad: tapReach(e.Type, scale)})
 	}
 	for i := range els {
 		for a := inArea[i]; a >= 0; a = areas[a].up {
@@ -836,7 +840,7 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 		}
 	}
 	least := int(math.Round(minVisiblePoints * scale))
-	out = inScrollAreas(out, at, areas, bar, least)
+	out = inScrollAreas(out, at, areas, tops, bar, least)
 	var over []occluder
 	if !kb.Empty() {
 		over = append(over, occluder{r: kb})
@@ -905,7 +909,11 @@ func tabBar(els []screen.Element, scale float64, w, h int) (occluder, bool) {
 }
 
 // tabBarMargin is how far, in points, iOS 27's tab bar capsule reaches
-// beyond its items.
+// beyond its items. Unlike a search field's (searchFieldReach), the
+// capsule catches taps only where it is drawn, 4 to 5 points beyond the
+// items in Files on the iOS 27.0 Simulator (2026-12-04): a tap 1 point
+// above it opened the row behind it, and one 3 points within it switched
+// tabs.
 const tabBarMargin = 6
 
 // unoccluded drops the elements whose middle lies under an occluder,
@@ -959,11 +967,17 @@ func unoccluded(els []screen.Element, over []occluder, min int) []screen.Element
 //     of a list covers nothing beyond the list's edge. Only what is no
 //     taller than a bar (a quarter of the screen) covers anything, so
 //     that a picture listed after the content but drawn behind it does
-//     not.
+//     not. A search field that floats over the content covers more than
+//     its frame: the glass capsule iOS 26 and later draw around it, which
+//     the walk does not list, and a band around the capsule where taps do
+//     not reach what lies behind either (searchFieldReach).
+//   - A navigation bar along the top covers what scrolls under it
+//     wherever the walk lists it, as a rule before the content, and so
+//     does the status bar above it (topBar).
 //
-// A bar the walk lists before the content, as most navigation bars, is
-// not taken to cover it. Web content is left as it is: a page lays itself
-// out within its view, and covers nothing of the app's.
+// Any other bar the walk lists before the content is not taken to cover
+// it. Web content is left as it is: a page lays itself out within its
+// view, and covers nothing of the app's.
 
 // A scrollArea is a scroll view, table or collection view in a walk.
 type scrollArea struct {
@@ -978,6 +992,7 @@ type walkedEl struct {
 	area int         // the innermost scroll area it lies in, or -1
 	web  bool        // web content
 	bars []walkedBar // its containers no taller than a bar, innermost first
+	pad  int         // how far it covers beyond its frame above and below, in pixels (tapReach)
 }
 
 // A walkedBar is a container of an element, at pos in the walk.
@@ -985,6 +1000,71 @@ type walkedBar struct {
 	pos  int
 	area int // the innermost scroll area it lies in, or -1
 	r    screen.Rect
+}
+
+// searchFieldReach is how far, in points, a search field that floats over
+// the content catches taps above and below its frame. Settings' 28-point
+// field at the bottom of the screen lies in a glass capsule 10 points
+// taller each way, which the walk does not list, and taps up to about 20
+// points beyond the capsule do not reach the row behind it either (iOS
+// 27.0 Simulator, 2026-12-04): a tap 32 points above the field opened the
+// row there, while one 29 points above did nothing, nor did one 4 points
+// below the capsule, nor one on the capsule, which does not start a
+// search. Beside the field the band is narrower, which matters little for
+// rows that span the screen. Settings on an iPhone 13 mini (iOS 27.0.1)
+// listed a row by its middle, 2 pixels above the field.
+const searchFieldReach = 30
+
+// tapReach is how far, in pixels, an element of type typ catches taps
+// beyond its frame above and below when it lies over a scroll area.
+func tapReach(typ int, scale float64) int {
+	if typ != xcSearchField {
+		return 0
+	}
+	return int(math.Round(searchFieldReach * scale))
+}
+
+// A topBar is a navigation bar along the top of the screen. What scrolls
+// under it lies behind it, and so does what scrolls on above it, under
+// the status bar, where a tap scrolls the list back to the top instead
+// (Settings on the iOS 27.0 Simulator). The walk lists such a bar before
+// the content, in reading order: Settings on an iPhone 13 mini (iOS
+// 27.0.1, 2026-12-04) listed a row by its middle, which lay under the
+// bar, and on the iOS 27.0 Simulator the part of a row the bar left
+// showing lay under the status bar.
+type topBar struct {
+	r    screen.Rect // the bar's frame on screen, in pixels
+	area int         // the innermost scroll area the bar lies in, or -1
+}
+
+// isTopBar reports whether a node of type typ with frame r on screen is a
+// navigation bar along the top.
+func isTopBar(typ int, r screen.Rect, h int) bool {
+	return typ == xcNavigationBar && isBar(typ, r, h)
+}
+
+// over is what t covers: its frame and the strip above it, up to the top
+// edge of the screen.
+func (t topBar) over() screen.Rect {
+	return screen.Rect{X: t.r.X, W: t.r.W, H: t.r.Y + t.r.H}
+}
+
+// covers reports whether t lies over the elements of scroll area a: when
+// a, or an area around it, holds t's whole frame, so that its content
+// scrolls under the bar, and t does not lie in that area itself, scrolling
+// with the content.
+func (t topBar) covers(areas []scrollArea, a int) bool {
+	for ; a >= 0; a = areas[a].up {
+		for b := t.area; b >= 0; b = areas[b].up {
+			if b == a {
+				return false
+			}
+		}
+		if r := areas[a].r; !r.Empty() && intersect(r, t.r) == t.r {
+			return true
+		}
+	}
+	return false
 }
 
 // isScrollArea reports whether an XCUIElementType shows only part of what
@@ -998,10 +1078,11 @@ func isScrollArea(typ int) bool {
 }
 
 // inScrollAreas leaves out what of the elements in scroll areas does not
-// show (see above). at says where each element came from, bar is the
-// tallest an element covering others may be, and min the least width and
-// height of what is left, in pixels.
-func inScrollAreas(els []screen.Element, at []walkedEl, areas []scrollArea, bar, min int) []screen.Element {
+// show (see above). at says where each element came from, tops lists the
+// navigation bars along the top, bar is the tallest an element covering
+// others may be, and min the least width and height of what is left, in
+// pixels.
+func inScrollAreas(els []screen.Element, at []walkedEl, areas []scrollArea, tops []topBar, bar, min int) []screen.Element {
 	if len(areas) == 0 {
 		return els
 	}
@@ -1024,15 +1105,23 @@ func inScrollAreas(els []screen.Element, at []walkedEl, areas []scrollArea, bar,
 	}
 	// What lies over them.
 	out := make([]screen.Element, 0, len(els))
+	var over []screen.Rect
 	for i, e := range els {
 		b := shown[i]
 		if !b.Empty() && at[i].area >= 0 && !at[i].web {
 			end, whole := areas[at[i].area].end, b
+			over = over[:0]
+			for _, t := range tops {
+				if t.covers(areas, at[i].area) {
+					over = append(over, t.over())
+				}
+			}
 			for j := range els {
 				if at[j].pos < end || at[j].web || shown[j].Empty() || shown[j].H > bar {
 					continue
 				}
 				o := shown[j]
+				o.Y, o.H = o.Y-at[j].pad, o.H+2*at[j].pad
 				for _, c := range at[j].bars {
 					if c.pos < end {
 						break // around the area too
@@ -1045,6 +1134,9 @@ func inScrollAreas(els []screen.Element, at []walkedEl, areas []scrollArea, bar,
 						o = union(o, r)
 					}
 				}
+				over = append(over, o)
+			}
+			for _, o := range over {
 				if !o.Contains(b.Center()) {
 					continue
 				}

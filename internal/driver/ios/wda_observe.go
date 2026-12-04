@@ -171,6 +171,7 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 	var out []screen.Element
 	var at []walkedEl // where each of out came from
 	var areas []scrollArea
+	var tops []topBar
 	pos := 0           // the next node's position in the walk
 	var kb screen.Rect // the keyboard's frame
 	var over []occluder
@@ -228,6 +229,9 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 				return strings.HasPrefix(el.Path, barPath) || (el.Path == path && el.Bounds == r)
 			}})
 		}
+		if isTopBar(e.Type, bar, h) {
+			tops = append(tops, topBar{r: bar, area: area})
+		}
 		if depth > 0 && !inKeyboard && wdaIsElement(bool(n.Accessible), e) {
 			if r := pixelRect(e.Frame, scale, w, h); !r.Empty() {
 				role, states := raxRole(e, inTabBar)
@@ -242,7 +246,7 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 					})
 					inner := slices.Clone(bars)
 					slices.Reverse(inner)
-					at = append(at, walkedEl{pos: me, area: area, web: inWeb, bars: inner})
+					at = append(at, walkedEl{pos: me, area: area, web: inWeb, bars: inner, pad: tapReach(e.Type, scale)})
 					if label != "" {
 						said = norm(label)
 					}
@@ -274,7 +278,7 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 		over = append(over, occluder{r: keys})
 	}
 	least := int(math.Round(minVisiblePoints * scale))
-	out = inScrollAreas(out, at, areas, h/4, least)
+	out = inScrollAreas(out, at, areas, tops, h/4, least)
 	return unoccluded(out, over, least), keyboard, kb
 }
 
