@@ -338,7 +338,9 @@ func (m *media) receive() {
 }
 
 func (m *media) onRTCP(b []byte) {
-	m.lastRTCP.Store(time.Now().UnixNano())
+	now := time.Now()
+	m.lastRTCP.Store(now.UnixNano())
+	traceSettle("rtcp", now, func() string { return fmt.Sprint(len(b)) })
 	m.rtcpIn.Add(1)
 	// Walk the compound packet for a sender report.
 	for len(b) >= 4 {
@@ -464,6 +466,7 @@ func (m *media) track(p rtpPacket, now time.Time) (ok, gap bool) {
 			m.mu.Lock()
 			m.stats.Lost += int(d)
 			m.mu.Unlock()
+			traceSettle("loss", now, func() string { return fmt.Sprint(d) })
 			if p.Seq < m.lastSeq {
 				m.cycles += 1 << 16
 			}
@@ -525,9 +528,11 @@ func (m *media) finishAU() {
 		}
 	}
 	if bad {
+		now := time.Now()
 		m.mu.Lock()
 		m.stats.Dropped++
 		m.mu.Unlock()
+		traceSettle("drop", now, func() string { return fmt.Sprintf("lost %d", auSize(frame)) })
 		m.setNeedKey(true)
 		m.requestKeyFrame()
 		return
@@ -536,9 +541,11 @@ func (m *media) finishAU() {
 		m.setConfig(codec, cfg)
 	}
 	if m.needKey && !key {
+		now := time.Now()
 		m.mu.Lock()
 		m.wire.WaitedKey++
 		m.mu.Unlock()
+		traceSettle("drop", now, func() string { return fmt.Sprintf("nokey %d", auSize(frame)) })
 		m.requestKeyFrame()
 		return
 	}
