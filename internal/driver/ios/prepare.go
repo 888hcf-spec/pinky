@@ -646,8 +646,9 @@ const (
 	unlockDetail      = "Unlock the iPhone so Pinky can finish preparing it."
 	// inTheWayDetail is for problemInTheWay. A restart should take off what
 	// another tool mounted (a personalized image does not outlast one below
-	// iOS 27; not tried on iOS 27), and the reconnect after it has Pinky try
-	// again at once.
+	// iOS 27, and one cleared the error for the reporter of GitHub issue
+	// #272, on iOS 27.2), and the reconnect after it has Pinky try again at
+	// once.
 	inTheWayDetail = "Something already sits where the developer disk image goes on the iPhone, such as an image another tool mounted. Quit other iPhone management tools on this computer, then restart the iPhone, unlock it and connect it again. Pinky then mounts the image by itself."
 )
 

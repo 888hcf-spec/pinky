@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- When an iPhone with iOS 27 or later already has a developer disk image another tool mounted, Pinky now takes it off before mounting its own. If something still stands in the way, Add phone says what to do (quit other iPhone tools, then restart the iPhone) instead of showing the phone's error and trying again every 30 seconds. Thanks @upcsyq for reporting it.
+
 ## 2026.1204.3 (2026-12-04)
 
 - On iPhone, Pinky now recognizes iOS's own keyboard in more apps, so agents no longer see its keys as the app's buttons, or what the keyboard covers. Thanks @Jimmy-PM for reporting it.
