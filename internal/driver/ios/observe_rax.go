@@ -715,8 +715,10 @@ func walkDetached(ctx context.Context, rax *raxSession, lim walkLimits, stop *at
 // widgets) cannot be placed and are left out, except those of web content
 // (Web), which a browser lists without a host and with frames in screen
 // points. A process whose elements are mostly single characters is the
-// on-screen keyboard: it only marks the keyboard as shown. The keyboard's
-// frame is the box of its keys, empty when none could be placed.
+// on-screen keyboard: it only marks the keyboard as shown. So do the
+// elements of a Keyboard element, and keys of iOS's own keyboard that no
+// such element holds (systemKeys: a first pushed tree has no types). The
+// keyboard's frame is the box of its keys, empty when none could be placed.
 func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, covered ...screen.Rect) ([]screen.Element, bool, screen.Rect) {
 	if len(els) == 0 {
 		return nil, false, screen.Rect{}
@@ -736,6 +738,7 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 			keyboard = true
 		}
 	}
+	sysKeys := systemKeys(els)
 	offset := map[int]axpRect{} // by process: its host's frame
 	var host *raxElement        // the last host, until an element of the app follows it
 	inKeyboard := make([]bool, len(els))
@@ -802,7 +805,7 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 		if i == 0 || !e.IsElement || !e.Visible {
 			continue
 		}
-		if inKeyboard[i] || keyboardPID[e.Object.PID] {
+		if inKeyboard[i] || keyboardPID[e.Object.PID] || sysKeys[i] {
 			keyboard = true
 			if e.HasFrame && placed {
 				kb = union(kb, pixelRect(e.Frame, scale, w, h))

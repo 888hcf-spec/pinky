@@ -42,6 +42,7 @@ var wdaTraitBits = map[string]uint64{
 	"Link":        traitLink,
 	"Image":       traitImage,
 	"Selected":    traitSelected,
+	"PlaysSound":  traitPlaysSound,
 	"KeyboardKey": traitKeyboardKey,
 	"StaticText":  traitStaticText,
 	"NotEnabled":  traitNotEnabled,
@@ -150,7 +151,9 @@ const xcWebView = 58
 // wdaScreenElements flattens WDA's page source into Pinky's elements, in
 // pixels, in the tree's order (which is reading order). The keyboard's keys
 // only mark the keyboard as shown, and the status bar is left out, as on the
-// iOS 27 path.
+// iOS 27 path. The keyboard is a Keyboard node, or keys of iOS's own
+// keyboard with no such node over them (systemKeys); its frame is the
+// node's, or the box of those keys.
 //
 // Two things WDA lists that a person does not see as separate (GitHub
 // issue #7, WeChat's chat list): a text inside an element whose label
@@ -172,6 +175,8 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 	var kb screen.Rect // the keyboard's frame
 	var over []occluder
 	keyboard := false
+	sys := wdaSystemKeys(root)
+	var keys screen.Rect // the box of sys's keys on screen
 	// area is the innermost scroll area n lies in, or -1, and bars its
 	// containers no taller than a bar, outermost first.
 	var walk func(n *wdaNode, path string, inKeyboard, inTabBar, inWeb bool, said string, depth, area int, bars []walkedBar)
@@ -209,6 +214,13 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 			inTabBar = true
 		case xcWebView:
 			inWeb = true
+		}
+		if sys[n] && !inKeyboard {
+			inKeyboard = true
+			if e.Visible {
+				keyboard = true
+				keys = union(keys, bar)
+			}
 		}
 		if isBar(e.Type, bar, h) {
 			barPath, r := child, bar
@@ -257,6 +269,10 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 		}
 	}
 	walk(root, app, false, false, false, "", 0, -1, nil)
+	if !keys.Empty() {
+		kb = union(kb, keys)
+		over = append(over, occluder{r: keys})
+	}
 	least := int(math.Round(minVisiblePoints * scale))
 	out = inScrollAreas(out, at, areas, h/4, least)
 	return unoccluded(out, over, least), keyboard, kb
