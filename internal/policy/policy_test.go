@@ -106,6 +106,12 @@ func TestDefaultRules(t *testing.T) {
 		{"type in chat", Input{Op: OpType, App: whatsapp, Text: "hi", Target: &screen.Element{Role: screen.RoleInput, Label: "Message"}}, Allow, "", ""},
 		{"newline in chat", Input{Op: OpType, App: whatsapp, Text: "hi\n", Target: &screen.Element{Role: screen.RoleInput, Label: "Message"}}, Ask, "Messages", SendMessage},
 		{"search submit in chat", Input{Op: OpType, App: whatsapp, Text: "sam", Submit: true, Target: &screen.Element{Role: screen.RoleInput, Label: "Search"}}, Allow, "", ""},
+		// The text in a field says nothing about it (GitHub issue #269): a
+		// compose field that holds "Did you find it?" still sends, and a
+		// search box that only its hint names still searches.
+		{"enter after a message that names search", Input{Op: OpKey, Key: "enter", App: whatsapp, Target: &screen.Element{Role: screen.RoleInput, Label: "Did you find it?", Content: "Did you find it?", Hint: "Message"}}, Ask, "Messages", SendMessage},
+		{"newline after a message that names search", Input{Op: OpType, App: whatsapp, Text: " Yes\n", Target: &screen.Element{Role: screen.RoleInput, Label: "Did you find it?", Content: "Did you find it?", Hint: "Message"}}, Ask, "Messages", SendMessage},
+		{"search submit after typing", Input{Op: OpType, App: whatsapp, Text: "m", Submit: true, Target: &screen.Element{Role: screen.RoleInput, Label: "sa", Content: "sa", Hint: "Search"}}, Allow, "", ""},
 		{"password", Input{Op: OpType, App: dinely, Text: "x", Target: &screen.Element{Role: screen.RoleInput, Label: "", States: []string{screen.StatePassword}}}, Deny, RuleCredentials, ""},
 		{"otp", Input{Op: OpType, App: dinely, Text: "1", Target: &screen.Element{Role: screen.RoleInput, Label: "Verification code"}}, Deny, RuleCredentials, ""},
 		{"otp zh", Input{Op: OpType, App: dinely, Text: "1", Target: &screen.Element{Role: screen.RoleInput, Label: "请输入验证码"}}, Deny, RuleCredentials, ""},

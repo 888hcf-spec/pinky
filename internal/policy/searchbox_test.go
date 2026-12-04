@@ -53,3 +53,51 @@ func TestReadOnlyImpliedSearchBox(t *testing.T) {
 		}
 	}
 }
+
+// A field is a search box by its name or its resource id, never by the text
+// typed into it (GitHub issue #269): a chat's compose field that holds "Did
+// you find it?" is none, and a search box that only its hint names stays one
+// once it holds text.
+func TestSearchFieldByName(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		el   screen.Element
+		want bool
+	}{
+		{"a search label", screen.Element{Label: "Search"}, true},
+		{"a message that names search", screen.Element{Label: "Did you find it?", Content: "Did you find it?", Hint: "Message"}, false},
+		{"a message after the field's name", screen.Element{Label: "Message, Did you find it?", Content: "Did you find it?"}, false},
+		{"text in a box its hint names", screen.Element{Label: "cats", Content: "cats", Hint: "Search"}, true},
+		{"text after the box's name", screen.Element{Label: "搜索, cats", Content: "cats"}, true},
+		{"text in a box its id names", screen.Element{Label: "cats", Content: "cats", ID: "com.example.app:id/search_src_text"}, true},
+	} {
+		el := tc.el
+		el.Role = screen.RoleInput
+		if got := IsSearchField(&el); got != tc.want {
+			t.Errorf("%s: %v, want %v", tc.name, got, tc.want)
+		}
+	}
+	if IsSearchField(nil) {
+		t.Error("no field is a search field")
+	}
+
+	// Read-only, the agent types on into a search box that holds text, and
+	// not into a chat's composer whose message names search.
+	chat := screen.App{Name: "Chatter", ID: "com.example.chatter"}
+	focused := []string{screen.StateFocused, screen.StateEditable}
+	e := commitsEngine(t)
+	for _, tc := range []struct {
+		name string
+		el   screen.Element
+		want Decision
+	}{
+		{"a search box that holds text", screen.Element{Role: screen.RoleInput, Label: "保温", Content: "保温", Hint: "搜索", States: focused}, Allow},
+		{"a composer whose message names search", screen.Element{Role: screen.RoleInput, Label: "帮我搜索一下", Content: "帮我搜索一下", Hint: "发消息", States: focused}, Deny},
+	} {
+		el := tc.el
+		v := e.Evaluate(Input{Op: OpType, App: chat, Text: "杯", Target: &el, ReadOnly: true})
+		if v.Decision != tc.want || (tc.want == Deny && v.Rule != RuleReadOnly) {
+			t.Errorf("read-only, %s: %+v, want %v", tc.name, v, tc.want)
+		}
+	}
+}
