@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- With Pinky on the iPhone, and on iOS Simulators, agents no longer see some buttons twice, such as the microphone in a search field or beside the keyboard.
+
 ## 2026.1204.5 (2026-12-04)
 
 - On iPhone, a row partly under the navigation bar, the status bar or a floating search bar now shows agents only the part a tap reaches, or nothing when too little of it does, so tapping it no longer lands on the bar.
