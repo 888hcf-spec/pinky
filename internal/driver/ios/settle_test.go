@@ -317,6 +317,20 @@ func TestSettleLive(t *testing.T) {
 	sized := func(size func(int) int) func(traceEvent) []traceEvent {
 		return func(e traceEvent) []traceEvent { e.size = size(e.size); return []traceEvent{e} }
 	}
+	// refreshed gives a frame the size it has on a still page the phone
+	// refreshes, as the root page of Settings (testdata/settle/wifi2,
+	// 06-swipe-down): every 13 frames four that grow from small to large, of
+	// other sizes each time, then nine of about one size. No liveRun of
+	// them is all of one size, nor repeats the sizes of the one before.
+	refreshed := func(e traceEvent) []traceEvent {
+		i := (e.ms + 4000) / 16
+		if k := i % 13; k < 4 {
+			e.size = []int{1100, 1700, 3100, 6700}[k] + 37*(k+1)*(i/13)
+		} else {
+			e.size = 17040 + 13*i%60
+		}
+		return []traceEvent{e}
+	}
 	cases := []struct {
 		name     string
 		tr       recordedTrace
@@ -333,6 +347,15 @@ func TestSettleLive(t *testing.T) {
 		{"a sheet that covers most of the video", video(within(300, 3000, sized(func(n int) int { return n / 4 }))), true, driver.SettleTimeout, 3000, 3000},
 		{"a tap that pauses the video", video(within(300, 3000, sized(func(int) int { return 1372 }))), true, driver.Settled, 560, 560},
 		{"a moment it held still before the tap", video(within(-1300, -900, sized(func(int) int { return 1372 }))), true, driver.SettleTimeout, 3000, 3000},
+		{"a still page the phone refreshed before the tap", video(within(-5000, -120, refreshed)), true, driver.SettleTimeout, 3000, 3000},
+		// As a video of 30 frames a second might make, if the frames the
+		// phone sends between its frames came all of one size.
+		{"a video with every other frame of one size", video(func(e traceEvent) []traceEvent {
+			if (e.ms+4000)/16%2 == 1 {
+				e.size = 1372
+			}
+			return []traceEvent{e}
+		}), true, driver.SettleLive, 1500, 1530},
 		{"a key frame after the tap", video(within(200, 216, func(e traceEvent) []traceEvent { e.key = true; return []traceEvent{e} })), true, driver.SettleTimeout, 3000, 3000},
 		{"frames dropped before the tap", video(within(-1510, -1490, func(e traceEvent) []traceEvent {
 			return []traceEvent{{ms: e.ms, kind: "d", size: e.size}, {ms: e.ms + 1, kind: "f", size: 90000, key: true}}
@@ -345,7 +368,7 @@ func TestSettleLive(t *testing.T) {
 	}
 	for _, c := range cases {
 		ms, st := c.tr.replay(3000, c.live, settleView.decide)
-		t.Logf("%-40s %s", c.name, outcome(ms, st))
+		t.Logf("%-48s %s", c.name, outcome(ms, st))
 		if st != c.want || ms < c.from || ms > c.to {
 			t.Errorf("%s: %s, want %s between %d and %d ms", c.name, outcome(ms, st), outcome(c.from, c.want), c.from, c.to)
 		}

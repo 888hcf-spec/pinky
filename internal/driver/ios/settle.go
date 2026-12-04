@@ -43,8 +43,9 @@ const (
 	// have changed all along.
 	liveBefore = 2 * time.Second
 	// liveMin is the least WaitSettle waits before it calls a screen live:
-	// a tap's own change starts within about half a second, and its motion
-	// ended within 0.9 s of the input in the traces of testdata/settle
+	// a tap's own change starts within about half a second, and in the
+	// traces of testdata/settle its motion ended within 0.9 s of the input,
+	// that of a tap that scrolled a list to its top within 1.5 s
 	// (docs/notes/ios.md, "Live screens").
 	liveMin = 1500 * time.Millisecond
 	// liveQuiet is how long the screen must have changed as it did before
@@ -200,11 +201,12 @@ const liveRun = 15
 // live page does, and why not. It does when it changed all along in the
 // liveBefore before since, and changed alike in the last liveQuiet: in each,
 // at least four and two liveRuns of frames came, no liveRun of them in a
-// row made a still picture (stillFrames), and the mean size of a frame in
-// every liveRun in a row of the last liveQuiet lies between half the least
-// and half again the most it had before since. And no accessibility change
-// came in the last liveQuiet, and from liveBefore before since on the
-// stream dropped no frame and sent no key frame.
+// row made a still picture (stillFrames) or had mostly frames of one size
+// (mostlyOneSize), and the mean size of a frame in every liveRun in a row
+// of the last liveQuiet lies between half the least and half again the
+// most it had before since. And no accessibility change came in the last
+// liveQuiet, and from liveBefore before since on the stream dropped no
+// frame and sent no key frame.
 //
 // A tap that opens a page, a sheet or a menu over a video makes frames of
 // other sizes, or stops the change, until it is done. What changes the
@@ -252,15 +254,16 @@ func (v settleView) live(since time.Time) (bool, string) {
 
 // changing reports whether the frames fs[i:] changed the picture all along:
 // at least runs liveRuns of them came, and no liveRun of them in a row made
-// a still picture, with the liveRun before it (which may come from fs[:i]).
-// It returns the least and most mean size of a frame in those liveRuns.
+// a still picture, with the liveRun before it (which may come from fs[:i]),
+// or had mostly frames of one size. It returns the least and most mean size
+// of a frame in those liveRuns.
 func changing(fs []frameMark, i, runs int) (lo, hi int, ok bool) {
 	if len(fs)-i < runs*liveRun {
 		return 0, 0, false
 	}
 	for j := i; j+liveRun <= len(fs); j++ {
 		run := fs[j : j+liveRun]
-		if still, _ := stillFrames(run, fs[max(0, j-liveRun):j], false); still {
+		if still, _ := stillFrames(run, fs[max(0, j-liveRun):j], false); still || mostlyOneSize(run) {
 			return 0, 0, false
 		}
 		sum := 0
@@ -321,6 +324,31 @@ func oneSize(fs []frameMark) bool {
 		lo, hi = min(lo, f.size), max(hi, f.size)
 	}
 	return hi-lo <= sameSize(lo)
+}
+
+// mostlyOneSize reports whether at least two thirds of frames are of about
+// one size (oneSize). The phone refreshes some still pictures, such as the
+// root page of Settings, every few hundred milliseconds with a few frames
+// that grow from small to large, and sends frames of about one size in
+// between; the small frames' sizes do not come back, so stillFrames never
+// calls such a picture still. Only live asks it: a picture that just began
+// to move may also have mostly frames of one size.
+func mostlyOneSize(fs []frameMark) bool {
+	sizes := make([]int, len(fs))
+	for i, f := range fs {
+		sizes[i] = f.size
+	}
+	slices.Sort(sizes)
+	need := (2*len(sizes) + 2) / 3
+	for lo, hi := 0, 0; hi < len(sizes); hi++ {
+		for sizes[hi]-sizes[lo] > sameSize(sizes[lo]) {
+			lo++
+		}
+		if hi-lo+1 >= need {
+			return true
+		}
+	}
+	return false
 }
 
 // nearSize is how close the sizes of two frames come when the encoder
