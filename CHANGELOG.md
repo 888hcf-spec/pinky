@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- With Pinky on the iPhone, and on iOS Simulators, agents that open an app that wasn't running now see its first screen instead of an empty screen while the app starts.
+
 ## 2026.1204.7 (2026-12-04)
 
 - When an iPhone with iOS 27 or later sends no live picture, its Checkup, and the report sent with Help › Send Feedback…, now also say whether any video reached the computer and, if Pinky dropped it, why. Thanks @zyl14785792799-jpg for reporting it.
