@@ -705,7 +705,9 @@ func walkDetached(ctx context.Context, rax *raxSession, lim walkLimits, stop *at
 // raxScreenElements turns a walk into screen elements: the accessibility
 // elements (containers only lead to them), with frames in screen pixels.
 // Elements entirely off screen are left out, and so are those under what
-// covers them: the keyboard, the tab bar, and covered, in pixels.
+// covers them: the keyboard, the tab bar, and covered, in pixels. Elements
+// in a scroll view, table or collection view keep only the part of them it
+// shows and the app's own bars and buttons leave uncovered (inScrollAreas).
 //
 // Elements of other processes come with frames relative to the view that
 // hosts them. A host is marked by traitRemoteHost and comes right before
@@ -739,6 +741,15 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 	inKeyboard := make([]bool, len(els))
 	inTabBar := make([]bool, len(els))
 	paths := make([]string, len(els))
+	inArea := make([]int, len(els))        // the innermost scroll area each lies in, or -1
+	own := make([]int, len(els))           // the scroll area each is, or -1
+	rects := make([]screen.Rect, len(els)) // each one's frame on screen, in pixels
+	for i := range els {
+		inArea[i], own[i] = -1, -1
+	}
+	var areas []scrollArea
+	var at []walkedEl // where each of out came from
+	bar := h / 4      // the tallest a bar may be
 	var out []screen.Element
 	var kb screen.Rect // the keyboard's keys, in pixels
 	for i := range els {
@@ -748,6 +759,10 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 			inKeyboard[i] = inKeyboard[p]
 			inTabBar[i] = inTabBar[p]
 			paths[i] = paths[p] + "/" + xcName(els[p])
+			inArea[i] = inArea[p]
+			if own[p] >= 0 {
+				inArea[i] = own[p]
+			}
 		default: // the app, or right below it
 			paths[i] = appID
 		}
@@ -777,6 +792,13 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 			e.Frame.X += hf.X
 			e.Frame.Y += hf.Y
 		}
+		if e.HasFrame && e.Visible && placed && !e.Web {
+			rects[i] = pixelRect(e.Frame, scale, w, h)
+		}
+		if i > 0 && isScrollArea(e.Type) && e.Visible && !e.Web {
+			own[i] = len(areas)
+			areas = append(areas, scrollArea{r: rects[i], up: inArea[i], end: i + 1})
+		}
 		if i == 0 || !e.IsElement || !e.Visible {
 			continue
 		}
@@ -803,7 +825,15 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 			Role: role, Label: label, Bounds: r, States: states,
 			Source: screen.SourceTree, Path: paths[i], ID: e.Ident, Content: raxContent(e, role), Hint: raxHint(e, role),
 		})
+		at = append(at, walkedEl{pos: i, area: inArea[i], web: e.Web, bars: barsOf(els, rects, inArea, i, bar)})
 	}
+	for i := range els {
+		for a := inArea[i]; a >= 0; a = areas[a].up {
+			areas[a].end = i + 1
+		}
+	}
+	least := int(math.Round(minVisiblePoints * scale))
+	out = inScrollAreas(out, at, areas, bar, least)
 	var over []occluder
 	if !kb.Empty() {
 		over = append(over, occluder{r: kb})
@@ -814,7 +844,26 @@ func raxScreenElements(els []raxElement, scale float64, w, h int, appID string, 
 	if tb, ok := tabBar(out, scale, w, h); ok {
 		over = append(over, tb)
 	}
-	return unoccluded(out, over, int(math.Round(minVisiblePoints*scale))), keyboard, kb
+	return unoccluded(out, over, least), keyboard, kb
+}
+
+// barsOf lists the containers of the walk's element i, innermost first, up
+// to the first one taller than bar pixels, skipping those without a frame
+// on screen: the bar a button lies in, say, which covers what lies under it
+// between its buttons too.
+func barsOf(els []raxElement, rects []screen.Rect, inArea []int, i, bar int) []walkedBar {
+	var bars []walkedBar
+	for c, p := i, els[i].Parent; p > 0 && p < c; c, p = p, els[p].Parent {
+		r := rects[p]
+		if r.Empty() {
+			continue
+		}
+		if r.H > bar {
+			break
+		}
+		bars = append(bars, walkedBar{pos: p, area: inArea[p], r: r})
+	}
+	return bars
 }
 
 // An occluder is something drawn over the app's own elements: the keyboard,
@@ -883,6 +932,158 @@ func unoccluded(els []screen.Element, over []occluder, min int) []screen.Element
 		}
 	}
 	return out
+}
+
+// Scroll areas (GitHub issue #267). An app shows its content in scroll
+// views, tables and collection views, which show only what lies within
+// their frames, and draws its own bars and buttons over them, while the
+// walk gives every element its whole frame: rednote's note editor listed
+// its last row as an element like any other, half under the bar with the
+// Post button, and a tap on the row's middle posted the note.
+// inScrollAreas leaves out what does not show:
+//
+//   - An element in a scroll area keeps only its part within the area's
+//     frame and those of the areas around it, and goes when less than min
+//     pixels of it show either way.
+//   - What the walk lists after a scroll area, outside it, is taken to lie
+//     over it: the walk follows the app's reading order, in which a bar
+//     along the bottom or a floating button comes after the content it
+//     lies over. Such an element covers the area's elements as the
+//     keyboard does (unoccluded), and so do its containers that come
+//     after the area too, up to the first one taller than a bar: a bar
+//     covers what lies between its buttons as well. What covers counts
+//     only with its part that shows, so that a cell scrolled partly out
+//     of a list covers nothing beyond the list's edge. Only what is no
+//     taller than a bar (a quarter of the screen) covers anything, so
+//     that a picture listed after the content but drawn behind it does
+//     not.
+//
+// A bar the walk lists before the content, as most navigation bars, is
+// not taken to cover it. Web content is left as it is: a page lays itself
+// out within its view, and covers nothing of the app's.
+
+// A scrollArea is a scroll view, table or collection view in a walk.
+type scrollArea struct {
+	r   screen.Rect // its frame on screen, in pixels; empty when unknown
+	up  int         // the scroll area it lies in, or -1
+	end int         // the walk's position just past what lies in it
+}
+
+// A walkedEl tells inScrollAreas where a screen element came from.
+type walkedEl struct {
+	pos  int         // its position in the walk
+	area int         // the innermost scroll area it lies in, or -1
+	web  bool        // web content
+	bars []walkedBar // its containers no taller than a bar, innermost first
+}
+
+// A walkedBar is a container of an element, at pos in the walk.
+type walkedBar struct {
+	pos  int
+	area int // the innermost scroll area it lies in, or -1
+	r    screen.Rect
+}
+
+// isScrollArea reports whether an XCUIElementType shows only part of what
+// it holds.
+func isScrollArea(typ int) bool {
+	switch typ {
+	case xcTable, xcCollectionView, xcScrollView:
+		return true
+	}
+	return false
+}
+
+// inScrollAreas leaves out what of the elements in scroll areas does not
+// show (see above). at says where each element came from, bar is the
+// tallest an element covering others may be, and min the least width and
+// height of what is left, in pixels.
+func inScrollAreas(els []screen.Element, at []walkedEl, areas []scrollArea, bar, min int) []screen.Element {
+	if len(areas) == 0 {
+		return els
+	}
+	clips := make([]screen.Rect, len(areas))
+	clipped := make([]bool, len(areas))
+	for a := range areas {
+		clips[a], clipped[a] = areaClip(areas, a)
+	}
+	// What the areas show of each.
+	shown := make([]screen.Rect, len(els))
+	for i, e := range els {
+		shown[i] = e.Bounds
+		if a := at[i].area; a >= 0 && !at[i].web && clipped[a] {
+			b := intersect(e.Bounds, clips[a])
+			if b.W < min || b.H < min {
+				b = screen.Rect{}
+			}
+			shown[i] = b
+		}
+	}
+	// What lies over them.
+	out := make([]screen.Element, 0, len(els))
+	for i, e := range els {
+		b := shown[i]
+		if !b.Empty() && at[i].area >= 0 && !at[i].web {
+			end, whole := areas[at[i].area].end, b
+			for j := range els {
+				if at[j].pos < end || at[j].web || shown[j].Empty() || shown[j].H > bar {
+					continue
+				}
+				o := shown[j]
+				for _, c := range at[j].bars {
+					if c.pos < end {
+						break // around the area too
+					}
+					r := c.r
+					if c.area >= 0 && clipped[c.area] {
+						r = intersect(r, clips[c.area]) // a cell scrolled partly out covers only what shows
+					}
+					if !r.Empty() {
+						o = union(o, r)
+					}
+				}
+				if !o.Contains(b.Center()) {
+					continue
+				}
+				b = largestOutside(b, o)
+				if b.W < min || b.H < min || 4*b.W*b.H < whole.W*whole.H {
+					b = screen.Rect{}
+					break
+				}
+			}
+		}
+		if !b.Empty() {
+			e.Bounds = b
+			out = append(out, e)
+		}
+	}
+	return out
+}
+
+// areaClip is what the scroll area a and those around it show: where their
+// frames overlap, which is empty when they do not (an area scrolled out of
+// the one around it). ok is false when none has a frame.
+func areaClip(areas []scrollArea, a int) (clip screen.Rect, ok bool) {
+	for ; a >= 0; a = areas[a].up {
+		switch r := areas[a].r; {
+		case r.Empty():
+		case !ok:
+			clip, ok = r, true
+		default:
+			clip = intersect(clip, r)
+		}
+	}
+	return clip, ok
+}
+
+// intersect is where a and b overlap, empty when they do not.
+func intersect(a, b screen.Rect) screen.Rect {
+	x0, y0 := max(a.X, b.X), max(a.Y, b.Y)
+	x1, y1 := min(a.X+a.W, b.X+b.W), min(a.Y+a.H, b.Y+b.H)
+	if x1 <= x0 || y1 <= y0 {
+		return screen.Rect{}
+	}
+	return screen.Rect{X: x0, Y: y0, W: x1 - x0, H: y1 - y0}
 }
 
 // largestOutside is the largest part of b that o leaves uncovered: the

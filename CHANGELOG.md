@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- On iPhone, a row that an app's own bar or floating button partly covers, or that reaches past the edge of its list, now shows agents only its visible part, or not at all when too little of it shows, so tapping it no longer hits the bar on top: in rednote's note editor, such a tap could post the note. Thanks @CharlesDaiii for reporting it.
+
 ## 2026.1203.5 (2026-12-03)
 
 - With Settings › Phones › Restart device service without a password on, when Pinky is already bringing back an iPhone the Mac lost on Wi-Fi, an agent's next step now waits for the iPhone to come back instead of telling the agent to try again in a minute.

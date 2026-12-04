@@ -3,6 +3,7 @@ package ios
 import (
 	"fmt"
 	"math"
+	"slices"
 	"strings"
 
 	"github.com/DIYgod/pinky/internal/screen"
@@ -142,6 +143,10 @@ const (
 	xcToolbar       = 24
 )
 
+// xcWebView is the XCUIElementType of a web view, which holds a page's
+// elements.
+const xcWebView = 58
+
 // wdaScreenElements flattens WDA's page source into Pinky's elements, in
 // pixels, in the tree's order (which is reading order). The keyboard's keys
 // only mark the keyboard as shown, and the status bar is left out, as on the
@@ -153,19 +158,29 @@ const (
 // XCTest still lists), and elements scrolled under the navigation bar, a
 // tab bar, a toolbar, the status bar or the keyboard, which WDA counts as
 // visible. The texts are left out; covered elements too, unless a good part
-// of them shows, as on the iOS 27 path (unoccluded).
+// of them shows, as on the iOS 27 path (unoccluded). Elements in scroll
+// areas keep only the part of them the area shows and the app's own bars
+// and buttons leave uncovered, as on the iOS 27 path too (inScrollAreas,
+// GitHub issue #267).
 //
 // app begins every element's path (wdaTreeApp).
 func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]screen.Element, bool, screen.Rect) {
 	var out []screen.Element
+	var at []walkedEl // where each of out came from
+	var areas []scrollArea
+	pos := 0           // the next node's position in the walk
 	var kb screen.Rect // the keyboard's frame
 	var over []occluder
 	keyboard := false
-	var walk func(n *wdaNode, path string, inKeyboard, inTabBar bool, said string, depth int)
-	walk = func(n *wdaNode, path string, inKeyboard, inTabBar bool, said string, depth int) {
+	// area is the innermost scroll area n lies in, or -1, and bars its
+	// containers no taller than a bar, outermost first.
+	var walk func(n *wdaNode, path string, inKeyboard, inTabBar, inWeb bool, said string, depth, area int, bars []walkedBar)
+	walk = func(n *wdaNode, path string, inKeyboard, inTabBar, inWeb bool, said string, depth, area int, bars []walkedBar) {
 		if depth > 80 {
 			return
 		}
+		me := pos
+		pos++
 		e := raxFromWDA(n)
 		child := path
 		if depth > 0 {
@@ -192,6 +207,8 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 			}
 		case xcTabBar:
 			inTabBar = true
+		case xcWebView:
+			inWeb = true
 		}
 		if isBar(e.Type, bar, h) {
 			barPath, r := child, bar
@@ -211,18 +228,38 @@ func wdaScreenElements(root *wdaNode, scale float64, w, h int, app string) ([]sc
 						Role: role, Label: label, Bounds: r, States: states,
 						Source: screen.SourceTree, Path: path, ID: e.Ident, Content: raxContent(e, role), Hint: raxHint(e, role),
 					})
+					inner := slices.Clone(bars)
+					slices.Reverse(inner)
+					at = append(at, walkedEl{pos: me, area: area, web: inWeb, bars: inner})
 					if label != "" {
 						said = norm(label)
 					}
 				}
 			}
 		}
+		kidArea, kidBars := area, bars
+		if !bar.Empty() && !inWeb && isScrollArea(e.Type) {
+			kidArea = len(areas)
+			areas = append(areas, scrollArea{r: bar, up: area})
+		}
+		switch {
+		case bar.Empty():
+		case bar.H <= h/4:
+			kidBars = append(bars[:len(bars):len(bars)], walkedBar{pos: me, area: area, r: bar})
+		default:
+			kidBars = nil
+		}
 		for i := range n.Children {
-			walk(&n.Children[i], child, inKeyboard, inTabBar, said, depth+1)
+			walk(&n.Children[i], child, inKeyboard, inTabBar, inWeb, said, depth+1, kidArea, kidBars)
+		}
+		if kidArea != area {
+			areas[kidArea].end = pos
 		}
 	}
-	walk(root, app, false, false, "", 0)
-	return unoccluded(out, over, int(math.Round(minVisiblePoints*scale))), keyboard, kb
+	walk(root, app, false, false, false, "", 0, -1, nil)
+	least := int(math.Round(minVisiblePoints * scale))
+	out = inScrollAreas(out, at, areas, h/4, least)
+	return unoccluded(out, over, least), keyboard, kb
 }
 
 // wdaTreeApp names the app a tree is of, from the tree alone, to begin its
