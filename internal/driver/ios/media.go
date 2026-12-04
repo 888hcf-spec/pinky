@@ -52,6 +52,12 @@ type media struct {
 	ans streamAnswer
 	dst *net.UDPAddr // where RTCP goes
 
+	// The tunnel's counters as the stream was asked for, and the address
+	// the phone was told to send to: for telling where the video went when
+	// none came (noVideoTry). Tests' streams have neither.
+	tunnelAt *TunnelStats
+	local    *net.UDPAddr
+
 	log      atomic.Pointer[slog.Logger] // what the stream noticed (setLog); none before
 	started  time.Time
 	lastRTP  atomic.Int64 // unix nanos of the last RTP packet
@@ -190,12 +196,14 @@ func startMedia(ctx context.Context, l *link, displayID int) (*media, error) {
 		l: l, svc: svc, udp: udp, done: make(chan struct{}), ready: make(chan struct{}),
 		subs: map[*subscriber]struct{}{}, needKey: true, rxNeedKey: true, display: displayID,
 	}
-	port := udp.LocalAddr().(*net.UDPAddr).Port
+	m.local = udp.LocalAddr().(*net.UDPAddr)
 	opts := defaultOfferOptions()
 	opts.AllowRTCPFB = true // lets keyframe requests through
 	sctx, cancel := context.WithTimeout(ctx, 15*time.Second)
+	at := l.tunnel.Stats()
+	m.tunnelAt = &at
 	m.started = time.Now()
-	ans, err := startVideoStream(sctx, svc, l.tunnel.HostAddr().String(), port, l.tunnel.DeviceAddr().String(), displayID, opts)
+	ans, err := startVideoStream(sctx, svc, l.tunnel.HostAddr().String(), m.local.Port, l.tunnel.DeviceAddr().String(), displayID, opts)
 	cancel()
 	if err != nil {
 		udp.Close()

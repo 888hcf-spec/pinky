@@ -500,7 +500,8 @@ func (s streamDisplay) try(ctx context.Context, ids []int, ds []displayEntry) (*
 		}
 		for _, t := range e.tries {
 			s.log.Warn("iphone: no video from the phone", "device", s.device, "display", t.Display,
-				"displays", describeDisplays(ds), "answer", t.Answer, "config", t.Config, "wire", t.Wire, "err", e.cause)
+				"displays", describeDisplays(ds), "answer", t.Answer, "config", t.Config, "wire", t.Wire,
+				"tunnel", t.Tunnel, "err", e.cause)
 			nv = nv.with(t, e.cause, ds)
 		}
 		if last || s.gone() {
