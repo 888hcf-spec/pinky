@@ -2,7 +2,7 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
-## Unreleased
+## 2026.1204.2 (2026-12-04)
 
 - Agents working read-only can now type into WeChat's search box on iPhone. Thanks @Jimmy-PM for reporting it.
 - In chat apps, a message that mentions search, such as "Did you find it?", no longer makes Pinky take its field for a search box. With "Ask before payments, messages and deletions" chosen in Settings › Safety, sending such a message with Enter now asks you first, and agents working read-only can no longer type into its field.
