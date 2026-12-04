@@ -594,7 +594,9 @@ func TestSettleLiveScreen(t *testing.T) {
 		t.Fatalf("the tap's result misses the orders: %q", res.Diff)
 	}
 	asks := dev.asks()
-	if len(asks) != 1 || asks[0].since.Before(before) || !asks[0].since.Before(asks[0].at) {
+	// Windows' clock moves in steps of up to about 16 ms, so the tap's input
+	// may begin at the very time the wait asks.
+	if len(asks) != 1 || asks[0].since.Before(before) || asks[0].since.After(asks[0].at) {
 		t.Fatalf("asked %+v, want once, with the time the tap's input began, after %v", asks, before)
 	}
 	sameWaits(t, "a tap on a live screen", dev.waits(), 300*time.Millisecond)
@@ -608,7 +610,11 @@ func TestSettleLiveScreen(t *testing.T) {
 		t.Fatalf("a swipe asked whether the screen is live: %+v", asks)
 	}
 	waits := dev.waits()
-	if len(waits) != 2 || waits[0] <= 0 || waits[0] > 270*time.Millisecond {
+	// The rest of the tap's 300ms is 270ms or less, or up to about 285ms on
+	// Windows, whose clock may count the tap's 30ms wait as one step of
+	// about 16 ms. Owing 300ms from the end of the tap's wait would leave
+	// nearly all of it.
+	if len(waits) != 2 || waits[0] <= 0 || waits[0] > 285*time.Millisecond {
 		t.Fatalf("a swipe after a tap that ended live waited %v, want the rest of the tap's 300ms and then 300ms", waits)
 	}
 	sameWaits(t, "a swipe", waits[1:], 300*time.Millisecond)
