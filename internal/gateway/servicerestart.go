@@ -71,7 +71,7 @@ func serviceListed(info driver.Info) bool {
 // until the service lists it again (updateDevice). The caller holds g.mu.
 func restartInVainLocked(d *device) bool {
 	r := d.serviceRestarted
-	return !r.IsZero() && !d.serviceListedAt.After(r) && time.Since(r) >= lostBackWait
+	return !r.IsZero() && unlistedSince(d, r) && time.Since(r) >= lostBackWait
 }
 
 // restartWorkingLocked reports whether Pinky's last restart of the device
@@ -80,7 +80,16 @@ func restartInVainLocked(d *device) bool {
 // restartInVainLocked gives up on it. The caller holds g.mu.
 func restartWorkingLocked(d *device) bool {
 	r := d.serviceRestarted
-	return !r.IsZero() && !d.serviceListedAt.After(r) && time.Since(r) < lostBackWait
+	return !r.IsZero() && unlistedSince(d, r) && time.Since(r) < lostBackWait
+}
+
+// unlistedSince reports whether the device service has not listed the
+// phone since the restart that began at r. A listing with r's own time
+// counts: r is taken before the restart runs, and Windows' clock moves in
+// steps of up to about 16 ms, within which a quick restart and the listing
+// after it can both fall. The caller holds g.mu.
+func unlistedSince(d *device, r time.Time) bool {
+	return d.serviceListedAt.Before(r)
 }
 
 // QuietRestart reports whether this computer can restart its device

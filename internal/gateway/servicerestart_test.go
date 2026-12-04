@@ -452,3 +452,29 @@ func TestQuietRestartInVain(t *testing.T) {
 	p.lost.Store(true)
 	waitFor(t, "a restart for the phone lost again", func() bool { return p.quiet.Load() == 2 })
 }
+
+// TestRestartListedAtItsTime: a listing with the restart's own time, which
+// Windows' clock gives a quick restart and the listing right after it,
+// counts as the service listing the phone since the restart: calls do not
+// wait out lostBackWait for it, and the restart is not taken as in vain
+// (TestQuietRestartForAgent failed on Windows that way).
+func TestRestartListedAtItsTime(t *testing.T) {
+	r := time.Now().Add(-time.Second)
+	d := &device{serviceRestarted: r, serviceListedAt: r}
+	if restartWorkingLocked(d) {
+		t.Error("a restart the service listed the phone at counts as still working")
+	}
+	d.serviceListedAt = r.Add(-time.Millisecond)
+	if !restartWorkingLocked(d) {
+		t.Error("a restart the service has not listed the phone since does not count as working")
+	}
+	r = time.Now().Add(-2 * lostBackWait)
+	d = &device{serviceRestarted: r, serviceListedAt: r}
+	if restartInVainLocked(d) {
+		t.Error("a restart the service listed the phone at counts as in vain")
+	}
+	d.serviceListedAt = r.Add(-time.Millisecond)
+	if !restartInVainLocked(d) {
+		t.Error("a restart the service has not listed the phone since does not count as in vain")
+	}
+}
