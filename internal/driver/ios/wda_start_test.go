@@ -82,6 +82,70 @@ button "Scan Documents" {60 870 1050 156}`
 // wdaPreviewApp is WDA's answer for Preview in front.
 const wdaPreviewApp = `{"bundleId":"com.apple.Preview","name":"Preview","pid":43604}`
 
+// wdaSafariTree is Safari's tree, cut down from what WebDriverAgent 16.15.3
+// sent on the iPhone 17e Simulator (iOS 27.0, 390×844 points at 3x,
+// 2026-12-04): page in the innermost of the three web views Safari nests,
+// and Safari's toolbar, its address field reading address and its button
+// next to it labelled button: Close (stop loading) while a page loads,
+// refresh once it has.
+func wdaSafariTree(page, address, button string) string {
+	return `{
+ "type": "Application", "label": "Safari", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844},
+ "children": [
+  {"type": "Window", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+   {"type": "Other", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+    {"type": "ScrollView", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+     {"type": "WebView", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+      {"type": "WebView", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+       {"type": "WebView", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+        ` + page + `
+       ]}
+      ]}
+     ]}
+    ]},
+    {"type": "Other", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 746, "width": 390, "height": 98}, "children": [
+     {"type": "Button", "label": "Back", "traits": "NotEnabled, Button", "isEnabled": "0", "isVisible": "1", "isAccessible": "1", "rect": {"x": 34, "y": 762, "width": 48, "height": 48}},
+     {"type": "Button", "label": "Page Menu", "traits": "Button", "isEnabled": "1", "isVisible": "1", "isAccessible": "1", "rect": {"x": 90, "y": 762, "width": 48, "height": 48}},
+     {"type": "TextField", "label": "Address", "value": "` + address + `", "isEnabled": "1", "isVisible": "1", "isAccessible": "1", "rect": {"x": 162, "y": 776, "width": 66, "height": 21}},
+     {"type": "Button", "label": "` + button + `", "traits": "Button", "isEnabled": "1", "isVisible": "1", "isAccessible": "1", "rect": {"x": 269, "y": 776, "width": 19, "height": 21}},
+     {"type": "Button", "label": "Tabs", "traits": "Button", "isEnabled": "1", "isVisible": "1", "isAccessible": "1", "rect": {"x": 308, "y": 762, "width": 48, "height": 48}}
+    ]}
+   ]}
+  ]}
+ ]
+}`
+}
+
+// wdaPageLoading is what Safari's web view held while the page was still to
+// come: one node with no size and nothing in it.
+const wdaPageLoading = `{"type": "Other", "isEnabled": "0", "isVisible": "0", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 0, "height": 0}}`
+
+// wdaPageLoaded is the page once it came, with three of its elements.
+const wdaPageLoaded = `{"type": "Other", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+         {"type": "Other", "isEnabled": "1", "isVisible": "0", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+          {"type": "Other", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 47, "width": 390, "height": 844}, "children": [
+           {"type": "Other", "label": "Pinky test page", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 47, "width": 390, "height": 896}, "children": [
+            {"type": "StaticText", "label": "File input test", "value": "File input test", "traits": "Header, StaticText", "isEnabled": "1", "isVisible": "1", "isAccessible": "1", "rect": {"x": 8, "y": 69, "width": 189, "height": 37}},
+            {"type": "Button", "label": "Choose File", "value": "no file selected", "traits": "Button", "isEnabled": "1", "isVisible": "1", "isAccessible": "1", "rect": {"x": 8, "y": 327, "width": 266, "height": 21}},
+            {"type": "Button", "label": "Plain button", "traits": "Button", "isEnabled": "1", "isVisible": "1", "isAccessible": "1", "rect": {"x": 8, "y": 401, "width": 87, "height": 21}}
+           ]}
+          ]}
+         ]}
+        ]}`
+
+// wdaPageBlank is a blank page (about:blank): nodes the size of the screen
+// with nothing in them.
+const wdaPageBlank = `{"type": "Other", "isEnabled": "1", "isVisible": "1", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+         {"type": "Other", "isEnabled": "1", "isVisible": "0", "isAccessible": "0", "rect": {"x": 0, "y": 0, "width": 390, "height": 844}, "children": [
+          {"type": "Other", "isEnabled": "1", "isVisible": "0", "isAccessible": "0", "rect": {"x": 0, "y": 47, "width": 390, "height": 844}, "children": [
+           {"type": "Other", "isEnabled": "1", "isVisible": "0", "isAccessible": "0", "rect": {"x": 0, "y": 47, "width": 391, "height": 699}}
+          ]}
+         ]}
+        ]}`
+
+// wdaSafariApp is WDA's answer for Safari in front.
+const wdaSafariApp = `{"bundleId":"com.apple.mobilesafari","name":"Safari","pid":51234}`
+
 // startTimes sets the waits for an app that lists nothing yet, for a test.
 func startTimes(t *testing.T, wait, late, poll time.Duration) {
 	t.Helper()
@@ -270,5 +334,130 @@ func TestWDAReadWaitsOnceForAnAppListingNothing(t *testing.T) {
 	defer cancel()
 	if took, n := read(ctx, "a second left"); took < 400*time.Millisecond || took > 900*time.Millisecond || n < 2 {
 		t.Fatalf("a second left: the read took %v and asked for %d trees", took, n)
+	}
+}
+
+// safariToolbar is what a read lists of Safari's toolbar in wdaSafariTree.
+func safariToolbar(address, button string) string {
+	return `button "Back" {102 2286 144 144}
+button "Page Menu" {270 2286 144 144}
+input "Address, ` + address + `" {486 2328 198 63}
+button "` + button + `" {807 2328 57 63}
+button "Tabs" {924 2286 144 144}`
+}
+
+// The pages of wdaSafariTree, and whether each is still to come.
+func TestWDAPageToCome(t *testing.T) {
+	loading := wdaSafariTree(wdaPageLoading, `\u200e127.0.0.1`, "Close")
+	for _, c := range []struct {
+		what, tree string
+		want       bool
+	}{
+		{"loading", loading, true},
+		{"loaded", wdaSafariTree(wdaPageLoaded, `\u200e127.0.0.1`, "refresh"), false},
+		{"blank", wdaSafariTree(wdaPageBlank, "about:blank", "refresh"), false},
+		{"no web view", wdaLaunchScreenTree, false},
+		{"a page under a menu", wdaPageUnderMenuTree, false},
+	} {
+		if got := wdaPageToCome(parseWDATree(t, c.tree)); got != c.want {
+			t.Errorf("%s: %v, want %v", c.what, got, c.want)
+		}
+	}
+
+	// The innermost web view, not visible: under a menu or a sheet.
+	root := parseWDATree(t, loading)
+	inner := &root.Children[0].Children[0].Children[0].Children[0].Children[0].Children[0]
+	inner.Visible = false
+	if wdaPageToCome(root) {
+		t.Error("a web view not visible holds a page to come")
+	}
+	// A node with no size that holds the page.
+	inner.Visible = true
+	inner.Children[0].Children = []wdaNode{{Type: "StaticText", Visible: true, Accessible: true, Rect: wdaRect{X: 8, Y: 69, Width: 189, Height: 37}}}
+	if wdaPageToCome(root) {
+		t.Error("a node with no size holding the page is a page to come")
+	}
+	// A web view with nothing in it.
+	inner.Children = nil
+	if wdaPageToCome(root) {
+		t.Error("an empty web view holds a page to come")
+	}
+	if wdaPageToCome(nil) {
+		t.Error("no tree holds a page to come")
+	}
+}
+
+// phone_launch of a web link with Safari not running, on the iPhone 17e
+// Simulator (iOS 27.0, 2026-12-04): Safari came to the front with its
+// toolbar listed and the page still to come, and the read listed the
+// toolbar alone. Now a read that finds an app just come to the front with a
+// page still to come waits for the page too, and reads the screen again.
+func TestWDAReadWaitsForAPageToCome(t *testing.T) {
+	startTimes(t, 2*time.Second, 2*time.Second, 10*time.Millisecond)
+	loading := wdaSafariTree(wdaPageLoading, `\u200e127.0.0.1`, "Close")
+	loaded := wdaSafariTree(wdaPageLoaded, `\u200e127.0.0.1`, "refresh")
+	page := `text "File input test" {24 207 567 111}
+button "Choose File, no file selected" {24 981 798 63}
+button "Plain button" {24 1203 261 63}
+` + safariToolbar(`\u200e127.0.0.1`, "refresh")
+	home := wdaApp{BundleID: springBoard, PID: 60}
+	for _, c := range []struct {
+		what    string
+		before  wdaApp // the app the read before showed
+		trees   []string
+		want    string // what the read lists
+		sources int    // the trees it asked for
+	}{
+		// From the home screen.
+		{"launched", home, []string{loading, loading, loading, loaded}, page, 5},
+		// The read before showed Safari in this process: a page Safari
+		// loads in front is the settle's to wait for.
+		{"read before", wdaApp{BundleID: "com.apple.mobilesafari", Name: "Safari", PID: 51234},
+			[]string{loading, loading, loaded}, safariToolbar(`\u200e127.0.0.1`, "Close"), 1},
+		// A blank page is no page to come.
+		{"blank", home, []string{wdaSafariTree(wdaPageBlank, "about:blank", "refresh")},
+			safariToolbar("about:blank", "refresh"), 1},
+	} {
+		t.Run(c.what, func(t *testing.T) {
+			f := &startingWDA{f: &fakeWDA{app: wdaSafariApp}, trees: c.trees}
+			srv := httptest.NewServer(f)
+			defer srv.Close()
+			d := &WDADevice{c: newWDAURL(srv.URL, ""), width: 1170, height: 2532, scale: 3}
+			defer d.trees.close()
+			d.trees.sawApp(c.before)
+			s, err := d.Observe(context.Background(), driver.ObserveOptions{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if got := listing(s.Elements); got != c.want {
+				t.Errorf("elements:\n%s\nwant:\n%s", got, c.want)
+			}
+			if n := f.served(); n != c.sources {
+				t.Errorf("asked for %d trees, want %d", n, c.sources)
+			}
+		})
+	}
+
+	// A page that does not come in time leaves the read what it listed,
+	// once: the next read does not wait.
+	startTimes(t, 100*time.Millisecond, 100*time.Millisecond, 10*time.Millisecond)
+	f := &startingWDA{f: &fakeWDA{app: wdaSafariApp}, trees: []string{loading}}
+	srv := httptest.NewServer(f)
+	defer srv.Close()
+	d := &WDADevice{c: newWDAURL(srv.URL, ""), width: 1170, height: 2532, scale: 3}
+	defer d.trees.close()
+	d.trees.sawApp(home)
+	for i, wait := range []bool{true, false} {
+		before := f.served()
+		s, err := d.Observe(context.Background(), driver.ObserveOptions{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got, want := listing(s.Elements), safariToolbar(`\u200e127.0.0.1`, "Close"); got != want {
+			t.Errorf("read %d: elements:\n%s\nwant:\n%s", i, got, want)
+		}
+		if n := f.served() - before; (n > 1) != wait {
+			t.Errorf("read %d asked for %d trees", i, n)
+		}
 	}
 }
