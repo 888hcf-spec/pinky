@@ -2,6 +2,10 @@
 
 What changed for people in each release of Pinky, newest first. A version is the release's date in Asia/Shanghai and that day's count: 2026.1107.2 is the second release of 7 November 2026. Notes wait under "Unreleased" until the next release takes them; see [docs/RELEASING.md](docs/RELEASING.md).
 
+## Unreleased
+
+- Diagnostics attached to feedback now also take out IPv6 addresses written in their short form, with "::", such as a phone's address on Wi-Fi.
+
 ## 2026.1205.4 (2026-12-05)
 
 - Diagnostics attached to feedback no longer name the app that was open on an iPhone: the log lines of slow screen reads sometimes did.
