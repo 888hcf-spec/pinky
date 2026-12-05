@@ -157,6 +157,7 @@ type Device struct {
 	inputNote   string    // for the agent, about the last Type (TakeInputNote); guarded by mu
 	keysOnly    bool      // Type skips the pasteboard (TypeByKeys); guarded by mu
 	framesAfter time.Time // no frames of the video for pictures until then (capture.go); guarded by mu
+	sampledAt   time.Time // when noteRead last logged a quicker read (sampleNow); guarded by mu
 
 	// preferCapture is set when the screen capture service answered and the
 	// instruments one did not.
