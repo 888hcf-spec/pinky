@@ -46,3 +46,32 @@ func lastBytes(s string) string {
 	}
 	return s[len(s)-16:]
 }
+
+// Crash reports, Simulator and Xcode errors and values in the log are cut on
+// a character too, wherever in a three-byte one the cut falls.
+func TestCrashReportsAndErrorsKeepWholeCharacters(t *testing.T) {
+	const head = `{"bundleID":"dev.pinky.example","bug_type":"109","timestamp":"2026-11-09 10:00:00 +0800"}` + "\n"
+	for _, pad := range []string{"", "a", "ab"} {
+		zh := func(n int) string { return pad + strings.Repeat("中", n) }
+		r, ok := parseIPS([]byte(head+zh(crashTextMax/3+1)), exampleBundle)
+		if !ok {
+			t.Fatal("the crash report is not read")
+		}
+		for what, s := range map[string]string{
+			"a crash report":     r.Text,
+			"a Simulator error":  simctlMessage(zh(200)),
+			"an Xcode error":     xcodeErrors("error: " + zh(300)),
+			"a value in the log": shortValue(zh(30)),
+		} {
+			if !utf8.ValidString(s) {
+				t.Errorf("%s cut short ends in half a character: %q", what, lastBytes(s))
+			}
+		}
+	}
+
+	// ASCII is cut where it was.
+	x := strings.Repeat("x", crashTextMax+1)
+	if r, _ := parseIPS([]byte(head+x), exampleBundle); r.Text != x[:crashTextMax]+"\n…" {
+		t.Errorf("an ASCII crash report is cut at %d bytes, not %d", strings.LastIndex(r.Text, "\n…"), crashTextMax)
+	}
+}

@@ -9,8 +9,14 @@ func clip(s string, max int) string {
 	if len(s) <= max {
 		return s
 	}
-	for max > 0 && !utf8.RuneStart(s[max]) {
-		max--
+	return wholeChars(s, max) + "…"
+}
+
+// wholeChars returns the first n bytes of s, which is longer, less the part
+// of a character they end in.
+func wholeChars(s string, n int) string {
+	for n > 0 && !utf8.RuneStart(s[n]) {
+		n--
 	}
-	return s[:max] + "…"
+	return s[:n]
 }

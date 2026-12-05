@@ -290,11 +290,7 @@ func shortValue(v any) string {
 			return fmt.Sprint(toInt64(x))
 		}
 	}
-	s := fmt.Sprint(v)
-	if len(s) > 60 {
-		s = s[:60] + "…"
-	}
-	return s
+	return clip(fmt.Sprint(v), 60)
 }
 
 // countList writes counts by key, keys in order: "1×500 19×1".

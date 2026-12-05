@@ -232,7 +232,7 @@ func parseIPS(data []byte, b appBundle) (driver.CrashReport, bool) {
 	}
 	r.Summary = oneLine(r.Summary, crashSummaryMax)
 	if len(r.Text) > crashTextMax {
-		r.Text = r.Text[:crashTextMax] + "\n…"
+		r.Text = wholeChars(r.Text, crashTextMax) + "\n…"
 	}
 	return r, true
 }
