@@ -22,6 +22,7 @@ jobs:
       - name: Build Pinky Lite (unsigned)
         env:
           PINKY_SIGN: "0"
+          PINKY_BUNDLE_ID: "cc.diygod.pinky.standalone2"
         run: |
           ios/build.sh lite
           ls -lh ios/app/build/dd/Build/Products/Debug-iphoneos/
