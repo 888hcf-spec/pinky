@@ -159,6 +159,31 @@ func (d *Device) raxHeld(onPhone bool) (s *raxSession, err error, ok bool) {
 	return nil, nil, false
 }
 
+// readParts holds how long after a read began each of its parts was done,
+// for the last line of its trace. The parts run side by side, so the walk,
+// the picture and OCR alone may not add up to a read: a log of a slow one
+// says which part it waited for (noteRead).
+type readParts struct {
+	ready   time.Duration // remoteAXService's session
+	tree    time.Duration // the walk, or the push it took
+	lock    time.Duration // the lock state
+	display time.Duration // the display info
+	asked   time.Duration // whether the picture may be taken, asked early
+	app     time.Duration // the app in front, after the web content and the turn
+	picture time.Duration // the picture and its OCR; 0 without
+	done    time.Duration
+}
+
+func (p readParts) String() string {
+	ms := func(d time.Duration) time.Duration { return d.Round(time.Millisecond) }
+	s := fmt.Sprintf("parts done at (since the read began): session %v, tree %v, lock state %v, display info %v, capture asked %v, app %v",
+		ms(p.ready), ms(p.tree), ms(p.lock), ms(p.display), ms(p.asked), ms(p.app))
+	if p.picture > 0 {
+		s += fmt.Sprintf(", picture %v", ms(p.picture))
+	}
+	return s + fmt.Sprintf(", all %v", ms(p.done))
+}
+
 // observeRAX reads the screen through remoteAXService: every element with
 // its frame, from one walk. OCR runs only when asked for, to add text the
 // tree does not have.
@@ -168,6 +193,10 @@ func (d *Device) observeRAX(ctx context.Context, opt driver.ObserveOptions, st *
 	if err != nil {
 		return nil, err
 	}
+	// Each part's field is written by the part alone, and read once it is
+	// done (the channels below, pictured.Wait).
+	var parts readParts
+	parts.ready = time.Since(start)
 	// What SpringBoard shows over the app, looked at in the background
 	// while the app's tree comes (see springboard.go).
 	sbDone := d.kickSpringBoard(rax)
@@ -177,12 +206,14 @@ func (d *Device) observeRAX(ctx context.Context, opt driver.ObserveOptions, st *
 	go func() {
 		defer close(shown)
 		d.readDisplayNow(ctx)
+		parts.display = time.Since(start)
 	}()
 	var locked bool
 	lockKnown := make(chan struct{})
 	go func() {
 		defer close(lockKnown)
 		locked, _ = d.Locked(ctx)
+		parts.lock = time.Since(start)
 	}()
 	front := make(chan *axpObject, 1)
 	var els []raxElement
@@ -202,6 +233,7 @@ func (d *Device) observeRAX(ctx context.Context, opt driver.ObserveOptions, st *
 		})
 		treeAt = time.Now()
 		st.Walk = treeAt.Sub(t)
+		parts.tree = treeAt.Sub(start)
 		if pushed {
 			st.Source = "remoteax-push"
 		}
@@ -245,6 +277,7 @@ func (d *Device) observeRAX(ctx context.Context, opt driver.ObserveOptions, st *
 	go func() {
 		// Ask as soon as the frontmost app and the lock state are known.
 		defer close(asked)
+		defer func() { parts.asked = time.Since(start) }()
 		if gate == nil || opt.MayCapture == nil {
 			return
 		}
@@ -320,9 +353,13 @@ func (d *Device) observeRAX(ctx context.Context, opt driver.ObserveOptions, st *
 		// is gone.
 		d.noteReadWeb(web)
 	}
+	parts.app = time.Since(start)
 	if gate != nil {
 		use := gate.late(s)
 		pictured.Wait()
+		if !shotAt.IsZero() {
+			parts.picture = time.Since(start)
+		}
 		st.Capture, st.CaptureWait = gate.stats()
 		if !use {
 			lines, shot, ocrErr = nil, nil, nil
@@ -412,6 +449,8 @@ func (d *Device) observeRAX(ctx context.Context, opt driver.ObserveOptions, st *
 	st.Elements = len(els) - 1
 	st.OCRLines = len(lines)
 	st.Total = time.Since(start)
+	parts.done = st.Total
+	st.Trace = append(st.Trace, parts.String())
 	return s, nil
 }
 

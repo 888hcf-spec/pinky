@@ -88,3 +88,22 @@ func TestNoteReadSamples(t *testing.T) {
 		t.Errorf("a read of 2s %v after the last sample logged as %q; want it logged", sampleEvery, buf.String())
 	}
 }
+
+func TestReadParts(t *testing.T) {
+	p := readParts{ready: 3 * time.Millisecond, tree: 1950 * time.Millisecond, lock: 120 * time.Millisecond,
+		display: 80 * time.Millisecond, asked: 300 * time.Millisecond, app: 1960 * time.Millisecond, done: 2050 * time.Millisecond}
+	got := p.String()
+	for _, want := range []string{"session 3ms", "tree 1.95s", "lock state 120ms", "display info 80ms", "capture asked 300ms",
+		"app 1.96s", "all 2.05s"} {
+		if !strings.Contains(got, want) {
+			t.Errorf("parts read as %q; want %s in it", got, want)
+		}
+	}
+	if strings.Contains(got, "picture") {
+		t.Errorf("parts of a read without a picture read as %q", got)
+	}
+	p.picture = 2030 * time.Millisecond
+	if got := p.String(); !strings.Contains(got, "app 1.96s, picture 2.03s, all 2.05s") {
+		t.Errorf("parts of a read with a picture read as %q", got)
+	}
+}
