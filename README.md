@@ -1,3 +1,28 @@
+# Pinky iOS 版（Lite）— iPhone IPA 下载
+
+> 本仓库是 [DIYgod/pinky](https://github.com/DIYgod/pinky) 的 fork，提供在 iPhone 上运行的 Pinky iOS Lite 版，并提供可下载的未签名 IPA 安装包。上游仓库未做任何修改；本 fork 只增加了 iOS 构建 workflow 和本说明。项目仍为 pre-alpha，请自行承担使用风险。
+
+## 下载与安装
+
+- **下载 IPA**：前往 [Releases（最新版）](https://github.com/888hcf-spec/pinky/releases/latest)，或直接打开 [lite3 版 v2026.1204.9-lite3](https://github.com/888hcf-spec/pinky/releases/tag/v2026.1204.9-lite3)，下载 `PinkyLite-unsigned.ipa`。
+- 这是**未签名 IPA**，需要用全能签或同类工具自行签名安装；免费签名有效期约 7 天，到期需重新签名。
+- 安装前请先删除手机上旧的 Pinky。lite3 使用全新 bundle ID `cc.diygod.pinky.standalone3.lite`，首次打开会要求重新配对。
+
+## 使用前准备
+
+- 必须保留并连接 **LocalDevVPN**，不要删除它；Tunnel IP 填 `10.7.0.2/30`，Device IP 填 `10.7.0.1/32`。
+- iOS 27 配对：在 iPhone「设置 > 隐私与安全性 > 开发者模式」里，用 Pinky 显示的 6 位配对码完成配对。
+- 开发者磁盘映像（DDI）必须已在手机上就绪（例如 Henge 的 Check setup 显示 DDI ready）；不要点 Henge 里的 Reset Developer Disk Image，使用 Pinky 前先关闭 Henge。
+- 在 Pinky 设置里填入你自己的模型 API key，切勿分享给任何人。
+- 停止任务只能在 Pinky App 内操作；**切勿**在「设置 > 开发者模式」里点 Stop，否则配对信任会损坏。
+
+## 说明
+
+- 本 fork 基于 DIYgod/pinky（Apache-2.0），原 README、许可证与上游署名完整保留在下方。
+- pre-alpha 阶段，功能可能不稳定，请自行承担风险。
+
+---
+
 <p align="center"><img src="assets/icon/pinky-macos-1024.png" width="112" alt=""></p>
 <h1 align="center">Pinky</h1>
 <p align="center"><b>Let AI use your iPhone or Android phone, with you in the loop: any agent from macOS, Windows or Linux, or Pinky itself, right on the phone.</b></p>
