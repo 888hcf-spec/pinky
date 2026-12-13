@@ -155,9 +155,8 @@ func PinkyStart(js *C.char) *C.char {
 	if core != nil {
 		if id != nil && !linked {
 			linked = true
-			if c.UDID != "" {
-				cfg.UDID = c.UDID
-			}
+			// The device id is fixed when the core is created below;
+			// do not change it here.
 			log.Info("paired on the phone")
 			go connectLoop(*id)
 		}
@@ -166,6 +165,13 @@ func PinkyStart(js *C.char) *C.char {
 	if c.Addr == "" {
 		c.Addr = "10.7.0.1:49152"
 	}
+	// Pairing on the phone can come back without a
+	// remotepairing_udid. The pilot rejects a task with an empty
+	// device id (pilot: no task), so fall back to a stable id
+	// for this iPhone.
+	if strings.TrimSpace(c.UDID) == "" {
+		c.UDID = "this-iphone"
+		}
 	if c.MemoryMB > 0 {
 		debug.SetMemoryLimit(int64(c.MemoryMB) << 20)
 	}
