@@ -4,7 +4,7 @@
 
 ## 下载与安装
 
-- **下载 IPA**：前往 [Releases（最新版）](https://github.com/888hcf-spec/pinky/releases/latest)，或直接打开 [lite3 版 v2026.1204.9-lite3](https://github.com/888hcf-spec/pinky/releases/tag/v2026.1204.9-lite3)，下载 `PinkyLite-unsigned.ipa`。
+- **下载 IPA**：前往 [Releases（最新版）](https://github.com/888hcf-spec/pinky/releases/latest)，或直接打开 [lite4 版 v2026.1204.9-lite4](https://github.com/888hcf-spec/pinky/releases/tag/v2026.1204.9-lite4)，下载 `PinkyLite-unsigned.ipa`。
 - 这是**未签名 IPA**，需要用全能签或同类工具自行签名安装；免费签名有效期约 7 天，到期需重新签名。
 - 安装前请先删除手机上旧的 Pinky。lite3 使用全新 bundle ID `cc.diygod.pinky.standalone3.lite`，首次打开会要求重新配对。
 
