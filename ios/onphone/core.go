@@ -391,6 +391,8 @@ func (c *Core) start(ctx context.Context, r standalone.StartRequest) reply {
 			code, err = "no_device", errNoDevice
 		case errors.Is(err, pilot.ErrBusy):
 			code = "busy"
+		case errors.Is(err, pilot.ErrNoTask):
+			code = "no_task"
 		case errors.Is(err, standalone.ErrComputer):
 			code = standalone.CodeComputer
 		}
